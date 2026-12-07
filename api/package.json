@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "@apidevtools/swagger-cli": "^4.0.4",
-    "@pact-foundation/pact": "^13.1.0",
+    "@pact-foundation/pact": "^17.1.4",
     "@types/cookie-parser": "^1.4.10",
     "@types/cors": "^2.8.17",
     "@types/express": "^5.0.6",

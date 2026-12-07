@@ -30,7 +30,7 @@
     "react-i18next": "^17.0.12"
   },
   "devDependencies": {
-    "@pact-foundation/pact": "^13.1.0",
+    "@pact-foundation/pact": "^17.1.4",
     "@playwright/test": "^1.48.0",
     "@storybook/addon-a11y": "^8.6.12",
     "@storybook/addon-essentials": "^8.6.12",
