@@ -114,3 +114,4 @@ tests/load/results/*.html
 tests/load/results/*.json
 tests/load/results/*.txt
 
+deliverables/
