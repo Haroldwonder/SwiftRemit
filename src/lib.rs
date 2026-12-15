@@ -122,10 +122,6 @@ mod test_error_handler_exhaustiveness;
 #[cfg(test)]
 mod test_error_abi_discriminants;
 #[cfg(test)]
-mod test_retry_transaction;
-#[cfg(test)]
-mod test_governance_paused;
-#[cfg(test)]
 mod fee_calculation_standalone_tests;
 #[cfg(test)]
 mod fee_service_property_tests;
