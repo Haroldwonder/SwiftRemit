@@ -53,11 +53,16 @@ jobs:
         with:
           version: v3.17.0
 
-      # SR-214 — the chart ships its own copy of the Alertmanager routing config
-      # (Helm can't read files outside the chart dir); keep it identical to the
-      # Compose one so the two deployment paths never drift.
+      # SR-214 / #1970 — monitoring/alertmanager.yml is the source of truth for
+      # Alertmanager routing. Helm can't read files outside the chart dir, so the
+      # chart carries a copy (symlinked where supported); fail the job if the two
+      # ever drift so the Compose and Helm deployment paths stay in sync.
       - name: Alertmanager config matches monitoring/alertmanager.yml
-        run: diff -u monitoring/alertmanager.yml charts/swiftremit/files/alertmanager.yml
+        run: |
+          if ! diff -u monitoring/alertmanager.yml charts/swiftremit/files/alertmanager.yml; then
+            echo "::error::charts/swiftremit/files/alertmanager.yml has drifted from monitoring/alertmanager.yml. Update the chart copy (or symlink) from the source of truth."
+            exit 1
+          fi
 
       - name: helm lint
         run: helm lint charts/swiftremit --strict -f charts/swiftremit/values.${{ matrix.environment }}.yaml

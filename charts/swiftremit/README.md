@@ -21,6 +21,15 @@ chart from scratch. It carries:
 - an optional Alertmanager deployment (`alertmanager.enabled`, SR-214) whose
   routing config is kept identical to `monitoring/alertmanager.yml`
 
+## Alertmanager configuration
+
+`monitoring/alertmanager.yml` is the **single source of truth** for Alertmanager
+routing. The chart's copy at `charts/swiftremit/files/alertmanager.yml` (either
+a symlink to it or a checked-in duplicate) must stay byte-for-byte identical —
+make routing changes in `monitoring/alertmanager.yml` only, then mirror them
+into the chart. `helm-ci.yml` enforces this with a drift check that fails the
+build if the two files differ.
+
 ## If Kubernetes becomes the target
 
 Add a `helm upgrade --install` job to a deploy workflow, gated the same way the
