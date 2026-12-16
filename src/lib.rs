@@ -79,6 +79,12 @@ mod test_transitions;
 mod test_treasury;
 #[cfg(test)]
 mod test_multisig;
+#[cfg(test)]
+mod test_volume_cap;
+#[cfg(test)]
+mod test_issue_1832;
+#[cfg(test)]
+mod test_issues_1826_1827_1828_1829;
 
 
 mod transaction_controller;

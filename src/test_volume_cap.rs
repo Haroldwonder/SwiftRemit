@@ -12,7 +12,7 @@ fn corridor_volume_cap_enforced_across_multiple_windows() {
     let mut env = Env::default();
     env.mock_all_auths();
 
-    let contract_id = env.register_contract(None, SwiftRemitContract);
+    let contract_id = env.register(SwiftRemitContract, ());
     let client = SwiftRemitContractClient::new(&env, &contract_id);
 
     let admin = Address::generate(&env);
