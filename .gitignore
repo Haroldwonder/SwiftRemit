@@ -79,13 +79,12 @@ Thumbs.db
 
 # Generated / build artifacts
 node_modules/
-api/node_modules/
-sdk/node_modules/
-examples/node_modules/
 dist/
 out/
 build/
 *.log
+# Bot-generated deliverables (never commit)
+deliverables/
 # Per-package lockfiles (redundant with root package-lock.json after workspace migration)
 backend/package-lock.json
 backend/pnpm-lock.yaml

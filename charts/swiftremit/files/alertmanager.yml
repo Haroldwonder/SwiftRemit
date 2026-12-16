@@ -1,5 +1,12 @@
 # SwiftRemit Alertmanager routing (SR-214).
 #
+# CANONICAL SOURCE: monitoring/alertmanager.yml
+#
+# This file is a relative symlink to ../../../monitoring/alertmanager.yml.
+# Do not edit it directly — make routing changes in monitoring/alertmanager.yml
+# and they will be picked up here automatically. CI (.github/workflows/helm-ci.yml)
+# verifies the two remain identical.
+#
 # Every rule in monitoring/alerts.yml and monitoring/slo.yml carries a `team:`
 # label (payments | platform | backend). Prometheus (see the `alerting:` block
 # in backend/monitoring/prometheus.yml) forwards firing alerts here; this file
