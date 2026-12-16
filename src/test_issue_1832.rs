@@ -19,7 +19,7 @@ fn has_event(env: &Env, t0: &str, t1: &str) -> bool {
     use soroban_sdk::xdr::{ContractEventBody, ScSymbol, ScVal, StringM};
     let sym0 = ScVal::Symbol(ScSymbol(StringM::try_from(t0).unwrap()));
     let sym1 = ScVal::Symbol(ScSymbol(StringM::try_from(t1).unwrap()));
-    env.events().all().events().iter().any(|e| {
+    env.events().all().iter().any(|e| {
         if let ContractEventBody::V0(body) = &e.body {
             body.topics.len() >= 2 && body.topics[0] == sym0 && body.topics[1] == sym1
         } else {
@@ -34,7 +34,6 @@ fn count_events(env: &Env, t0: &str, t1: &str) -> usize {
     let sym1 = ScVal::Symbol(ScSymbol(StringM::try_from(t1).unwrap()));
     env.events()
         .all()
-        .events()
         .iter()
         .filter(|e| {
             if let ContractEventBody::V0(body) = &e.body {
@@ -56,7 +55,7 @@ fn setup(env: &Env) -> (SwiftRemitContractClient, Address) {
 
     let contract =
         SwiftRemitContractClient::new(env, &env.register_contract(None, SwiftRemitContract {}));
-    contract.initialize(&admin, &token_sac, &250, &0, &0, &admin);
+    contract.initialize(&admin, &token_sac, &250, &0, &0, &admin, &0);
 
     (contract, admin)
 }
@@ -69,14 +68,14 @@ fn test_1832_update_rate_limit_config_emits_an_event() {
     let (contract, admin) = setup(&env);
 
     assert!(
-        !has_event(&env, "ratelimit", "updated"),
+        !has_event(&env, "config", "updated"),
         "nothing announced before the setter is called"
     );
 
     contract.update_rate_limit_config(&admin, &50u32, &30u64, &true);
 
     assert!(
-        has_event(&env, "ratelimit", "updated"),
+        has_event(&env, "config", "updated"),
         "a rate-limit change must be visible to indexers and the audit log"
     );
 }
@@ -92,7 +91,7 @@ fn test_1832_the_announced_change_is_the_stored_one() {
     contract.update_rate_limit_config(&admin, &50u32, &30u64, &true);
 
     assert_eq!(contract.get_rate_limit_config(), (50u32, 30u64, true));
-    assert!(has_event(&env, "ratelimit", "updated"));
+    assert!(has_event(&env, "config", "updated"));
 }
 
 /// Each change is its own event: an indexer replaying the stream sees every
@@ -107,7 +106,7 @@ fn test_1832_every_change_is_announced() {
     contract.update_rate_limit_config(&admin, &10u32, &60u64, &false);
     contract.update_rate_limit_config(&admin, &10u32, &60u64, &true);
 
-    assert_eq!(count_events(&env, "ratelimit", "updated"), 3);
+    assert_eq!(count_events(&env, "config", "updated"), 3);
     assert_eq!(contract.get_rate_limit_config(), (10u32, 60u64, true));
 }
 
@@ -123,5 +122,5 @@ fn test_1832_a_refused_call_announces_nothing() {
     assert!(contract
         .try_update_rate_limit_config(&stranger, &50u32, &30u64, &true)
         .is_err());
-    assert!(!has_event(&env, "ratelimit", "updated"));
+    assert!(!has_event(&env, "config", "updated"));
 }
