@@ -928,6 +928,9 @@ and genuinely pending work.
 
 ## Handsoff notes
 
+<!-- handsoff-issue-1954 -->
+- #1954: Dispute evidence & admin resolution reason checkability — open design proposal, no code change yet. Two questions for maintainers before any implementation: (1) where do senders currently store the evidence behind `evidence_hash` (off-chain location/retention today), and (2) should the admin's resolution reason be included alongside the evidence, or only the evidence? If approved, the plan is an off-by-default feature flag: optional IPFS CID pinning plus a sender signature so `evidence_hash` is recomputable, and an optional admin-signed short reason bound to the remittance id and the resolve transaction, with verification exposed for browser checking. The contract stays unchanged; `README.md`, `backend/src/routes/admin.ts`, and `backend/src/routes/remittance.ts` are not to be modified until the maintainer confirms the approach.
+
 <!-- handsoff-issue-1559 -->
 - #1559: Roadmap: Integration with fiat on/off ramps
 
