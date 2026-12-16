@@ -5,7 +5,7 @@ wallet, check limits, quote a fee, create a remittance, track its status, and ha
 start to finish, against Stellar testnet.
 
 If you're contributing to SwiftRemit itself (running the full stack locally), see
-[CONTRIBUTING.md](CONTRIBUTING.md) instead.
+[CONTRIBUTING.md](../CONTRIBUTING.md) instead.
 
 ## 1. Install
 
@@ -111,7 +111,7 @@ console.log("Status:", remittance.status);
 | `DailyLimitExceeded` | Corridor daily cap hit | Wait for reset or use a different corridor |
 | `Simulation failed` | RPC or contract error | Check `SOROBAN_RPC_URL` and `CONTRACT_ID` |
 
-For the full error/code list, see [src/errors.rs](src/errors.rs) or [API.md](API.md).
+For the full error/code list, see [src/errors.rs](../src/errors.rs) or [API.md](API.md).
 
 ---
 
@@ -150,13 +150,13 @@ Agents confirm payouts to recipients and are the counterparty registered by an a
 4. **Withdrawal** — `client.withdrawFees(admin, to)` and
    `client.withdrawIntegratorFees(admin, to, integrator)` sweep accumulated fees.
 
-Full method reference: [sdk/src/client.ts](sdk/src/client.ts). Contract-level details:
-[API.md](API.md) and [src/lib.rs](src/lib.rs).
+Full method reference: [sdk/src/client.ts](../sdk/src/client.ts). Contract-level details:
+[API.md](API.md) and [src/lib.rs](../src/lib.rs).
 
 ## Running the sample app
 
 A minimal runnable end-to-end script (sender flow) lives at
-[sdk/examples/quickstart.ts](sdk/examples/quickstart.ts) — create the `.env` from step 2 inside
+[sdk/examples/quickstart.ts](../sdk/examples/quickstart.ts) — create the `.env` from step 2 inside
 `sdk/`, fill in funded testnet secrets, then run:
 
 ```bash
