@@ -65,6 +65,8 @@ mod test_agent_migration;
 mod test_property;
 #[cfg(all(test, feature = "legacy-tests"))]
 mod test_protocol_fee;
+#[cfg(test)]
+mod test_retry_transaction;
 #[cfg(all(test, feature = "legacy-tests"))]
 mod test_roles;
 #[cfg(all(test, feature = "legacy-tests"))]
@@ -101,6 +103,8 @@ mod test_recipient_verification;
 mod governance;
 #[cfg(all(test, feature = "legacy-tests"))]
 mod test_governance;
+#[cfg(test)]
+mod test_governance_paused;
 #[cfg(all(test, feature = "legacy-tests"))]
 mod test_governance_property;
 #[cfg(test)]
