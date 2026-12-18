@@ -211,8 +211,8 @@ The following systems are now operational on mainnet:
 cargo build --target wasm32-unknown-unknown --release
 
 # 2. Run automated deployment
-chmod +x deploy.sh
-./deploy.sh testnet
+chmod +x scripts/deploy.sh
+./scripts/deploy.sh testnet
 
 # 3. Verify deployment
 stellar contract invoke \

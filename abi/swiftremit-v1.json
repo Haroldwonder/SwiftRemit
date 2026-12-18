@@ -521,8 +521,24 @@
         { "code": 67, "name": "GovernanceAlreadyInitialized" },
         { "code": 68, "name": "ProposalNotFound" },
         { "code": 69, "name": "AgentAlreadyRegistered" },
+        { "code": 70, "name": "BelowMinReputation" },
         { "code": 71, "name": "NotDisputed" },
-        { "code": 83, "name": "MalformedEvidenceHash" }
+        { "code": 72, "name": "DisputeWindowExpired" },
+        { "code": 73, "name": "MissingRecipientHash" },
+        { "code": 74, "name": "RecipientHashSchemaMismatch" },
+        { "code": 75, "name": "RecipientHashMismatch" },
+        { "code": 76, "name": "MigrationValidationFailed" },
+        { "code": 77, "name": "MultisigQuorumRequired" },
+        { "code": 78, "name": "InvalidTimelockDuration" },
+        { "code": 79, "name": "PauseRecordNotFound" },
+        { "code": 80, "name": "NotFound" },
+        { "code": 83, "name": "MalformedEvidenceHash" },
+        { "code": 84, "name": "DisputeWindowTooLong" },
+        { "code": 85, "name": "EscrowNotYetExpired" },
+        { "code": 86, "name": "InvalidExpiry" },
+        { "code": 87, "name": "AdminProposalExpired" },
+        { "code": 88, "name": "ProcessingTimeoutNotReached" },
+        { "code": 89, "name": "TokenNotSep41" }
       ]
     }
   },

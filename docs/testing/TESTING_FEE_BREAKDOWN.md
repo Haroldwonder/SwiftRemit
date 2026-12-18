@@ -122,7 +122,7 @@ Deploy the contract and test the function on testnet:
 
 ```bash
 # 1. Build the optimized contract
-./deploy.sh testnet
+./scripts/deploy.sh testnet
 
 # 2. Test the function with sample values
 stellar contract invoke \

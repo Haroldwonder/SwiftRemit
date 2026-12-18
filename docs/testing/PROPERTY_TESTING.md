@@ -120,7 +120,7 @@ PROPTEST_VERBOSE=1 cargo test fee_service_property_tests --lib -- --nocapture
 ### Comprehensive Test Runner
 ```bash
 # Run all property-based tests
-./run-property-tests.sh
+./scripts/run-property-tests.sh
 ```
 
 ## Key Test Strategies

@@ -307,7 +307,7 @@ pub enum ContractError {
     RecipientHashMismatch = 75,
 
     // ═══════════════════════════════════════════════════════════════════════════
-    // Misc / Extended Errors (76-90)
+    // Misc / Extended Errors (76-89)
     // ═══════════════════════════════════════════════════════════════════════════
 
     /// Migration validation failed.
@@ -324,6 +324,8 @@ pub enum ContractError {
 
     /// Generic "not found" error for miscellaneous lookups.
     NotFound = 80,
+
+    // Codes 81 and 82 are intentionally unassigned to preserve the published numbering.
 
     /// Evidence hash for a dispute is not a valid 32-byte SHA-256 commitment.
     MalformedEvidenceHash = 83,
@@ -350,6 +352,5 @@ pub enum ContractError {
     /// the address is not a valid token contract.
     TokenNotSep41 = 89,
 
-    /// Migration abort operation.
-    AbortMigration = 90,
+    // Code 90 is reserved after removing the unused AbortMigration variant.
 }

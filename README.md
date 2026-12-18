@@ -474,13 +474,13 @@ If you just need to deploy the contract:
 
 **Linux/macOS:**
 ```bash
-chmod +x deploy.sh
-./deploy.sh testnet
+chmod +x scripts/deploy.sh
+./scripts/deploy.sh testnet
 ```
 
 **Windows (PowerShell):**
 ```powershell
-.\deploy.ps1 -Network testnet
+.\scripts\deploy.ps1 -Network testnet
 ```
 
 ### Manual Setup
@@ -829,9 +829,24 @@ changes (CI can run it with no `--write` and diff the output to catch drift).
 | **67** | GovernanceAlreadyInitialized | Governance has already been initialized | Calling migrate_to_governance more than once. | No action required; governance is already active. |
 | **68** | ProposalNotFound | Proposal with the given ID does not exist | Querying or voting on a proposal ID that was never created. | Verify the proposal ID from the creation event before retrying. |
 | **69** | AgentAlreadyRegistered | Agent is already registered in the system | Attempting to register an agent address that's already on the whitelist. | No action required; verify with get_agent. |
+| **70** | BelowMinReputation | Agent reputation is below the required minimum | An agent's reputation is below the threshold for the operation. | Use an eligible agent. |
 | **71** | NotDisputed | This operation requires the remittance to be in a Disputed state | Calling a dispute-resolution function on a remittance that hasn't been disputed. | Call raise_dispute first, or verify the remittance status. |
+| **72** | DisputeWindowExpired | The dispute window has closed | Submitting a dispute after the deadline. | Check the remittance's dispute deadline. |
+| **73** | MissingRecipientHash | A required recipient hash is missing | Recipient verification has no hash to check. | Supply the required recipient commitment. |
+| **74** | RecipientHashSchemaMismatch | The recipient hash uses a different schema | The supplied schema version differs from the stored version. | Use the schema version recorded on the remittance. |
+| **75** | RecipientHashMismatch | The recipient hash differs from the stored commitment | The supplied recipient details do not match the stored commitment. | Recompute the commitment from the original recipient details. |
+| **76** | MigrationValidationFailed | Migration validation failed | Imported contract state is inconsistent. | Check the exported state and validation results before retrying. |
+| **77** | MultisigQuorumRequired | A multisig quorum is required | Attempting a protected operation directly. | Submit a multisig proposal and gather the required approvals. |
+| **78** | InvalidTimelockDuration | The timelock duration is out of range | Supplying a duration outside the permitted bounds. | Use a duration within the contract's allowed range. |
+| **79** | PauseRecordNotFound | The requested pause record does not exist | Querying an unknown pause sequence number. | Verify the sequence number before retrying. |
+| **80** | NotFound | The requested record or operation does not exist | Using an unknown identifier or acting without an active operation. | Check that the target exists before retrying. |
 | **83** | MalformedEvidenceHash | Evidence hash for a dispute is not a valid 32-byte SHA-256 commitment | Supplying an evidence hash that isn't exactly 32 bytes. | Compute a SHA-256 hash of the evidence and pass the raw 32-byte digest. |
 | **84** | DisputeWindowTooLong | Dispute window exceeds the maximum permitted duration | Setting a dispute window longer than 30 days. | Use a dispute window of 30 days (2,592,000 seconds) or less. |
+| **85** | EscrowNotYetExpired | The escrow lock period has not elapsed | Requesting a refund before the escrow expiry. | Wait until the escrow expires. |
+| **86** | InvalidExpiry | KYC expiry is invalid | Approving KYC with an expiry that is already due. | Supply a future expiry timestamp. |
+| **87** | AdminProposalExpired | The admin proposal has expired | Acting on a proposal after its deadline. | Submit a new proposal. |
+| **88** | ProcessingTimeoutNotReached | The processing timeout has not elapsed | Requesting a timeout action too early. | Wait for the processing timeout. |
+| **89** | TokenNotSep41 | The token address does not implement SEP-41 | The contract failed a token interface probe. | Supply a token contract that implements SEP-41. |
 
 <!-- ERROR_TABLE:END -->
 

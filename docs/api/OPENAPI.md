@@ -666,7 +666,6 @@ Both services have complete OpenAPI specifications:
 - CI/CD Workflow: `.github/workflows/openapi-validation.yml`
 - Documentation: `OPENAPI_DOCUMENTATION.md`
 - Implementation Summary: `OPENAPI_IMPLEMENTATION_SUMMARY.md`
-- Test Script: `test-openapi.js`
 - Test Results: `OPENAPI_TEST_RESULTS.md` (this file)
 
 ## Next Steps for Deployment

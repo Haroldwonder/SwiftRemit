@@ -2,6 +2,7 @@
 # Settlement ID Implementation Validation
 
 set -e
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "🔍 Settlement ID Implementation Validation"
 echo "==========================================="

@@ -85,6 +85,9 @@
     { "code": 83, "name": "MalformedEvidenceHash" },
     { "code": 84, "name": "DisputeWindowTooLong" },
     { "code": 85, "name": "EscrowNotYetExpired" },
-    { "code": 86, "name": "TokenNotSep41" }
+    { "code": 86, "name": "InvalidExpiry" },
+    { "code": 87, "name": "AdminProposalExpired" },
+    { "code": 88, "name": "ProcessingTimeoutNotReached" },
+    { "code": 89, "name": "TokenNotSep41" }
   ]
 }

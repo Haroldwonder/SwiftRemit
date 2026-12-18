@@ -1,5 +1,6 @@
 #!/bin/bash
 set -e
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 # Configuration - Read from environment with defaults
 NETWORK=${NETWORK:-testnet}

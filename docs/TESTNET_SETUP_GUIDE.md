@@ -91,7 +91,7 @@ The deployment script automatically creates a mock USDC token:
 
 ```bash
 # Deploy creates both contract and mock USDC
-./deploy.sh testnet
+./scripts/deploy.sh testnet
 ```
 
 The mock USDC token ID will be saved to `.env.local`.
@@ -146,8 +146,8 @@ git clone https://github.com/yourusername/SwiftRemit.git
 cd SwiftRemit
 
 # Run deployment script
-chmod +x deploy.sh
-./deploy.sh testnet
+chmod +x scripts/deploy.sh
+./scripts/deploy.sh testnet
 ```
 
 This will:
@@ -217,7 +217,7 @@ export SOROBAN_RPC_URL="http://localhost:8000/soroban/rpc"
 export SOROBAN_NETWORK_PASSPHRASE="Test SDF Network ; September 2015"
 
 # Deploy to local network
-./deploy.sh standalone
+./scripts/deploy.sh standalone
 ```
 
 ## Step 5: Set Up Wallet (Freighter)
@@ -427,7 +427,7 @@ curl "https://friendbot.stellar.org/?addr=$(stellar keys address sender-new)"
 curl "https://friendbot.stellar.org/?addr=$(stellar keys address agent-new)"
 
 # Redeploy contract
-./deploy.sh testnet
+./scripts/deploy.sh testnet
 ```
 
 ### Network Status
@@ -449,7 +449,7 @@ stellar network add \
   --network-passphrase "Test SDF Network ; September 2015"
 
 # Use custom network
-./deploy.sh custom-testnet
+./scripts/deploy.sh custom-testnet
 ```
 
 ### Environment Variables

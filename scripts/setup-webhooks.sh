@@ -3,6 +3,7 @@
 # Webhook System Setup Script
 
 set -e
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "🔧 Setting up Webhook System..."
 

@@ -377,7 +377,7 @@ pub struct SwiftRemitContract;
 // Configurable Values at Deployment:
 // - initial fee_bps: Set during initialize(), can be any value 0-10000
 //   This value can be configured via the INITIAL_FEE_BPS environment variable
-//   in deployment scripts (deploy.sh, deploy.ps1)
+//   in deployment scripts (scripts/deploy.sh, scripts/deploy.ps1)
 //
 // Runtime Configurable Values:
 // - fee_bps: Can be updated by admin via update_fee()

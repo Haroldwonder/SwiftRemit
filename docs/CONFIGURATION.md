@@ -9,7 +9,7 @@ SwiftRemit uses environment variables for configuration to support different dep
 - `.env` file: Your local environment configuration (gitignored)
 - `.env.example`: Template with all available configuration options
 - `examples/config.js`: JavaScript configuration module that loads and validates environment variables
-- Deployment scripts: `deploy.sh` and `deploy.ps1` read environment variables for deployment
+- Deployment scripts: `scripts/deploy.sh` and `scripts/deploy.ps1` read environment variables for deployment
 
 ## Quick Start
 
@@ -210,7 +210,7 @@ These constants ensure consistent on-chain behavior across all deployments.
 These values are set when the contract is deployed and initialized:
 
 - **initial fee_bps**: Set via `INITIAL_FEE_BPS` environment variable during deployment
-  - Used in `deploy.sh` and `deploy.ps1`
+  - Used in `scripts/deploy.sh` and `scripts/deploy.ps1`
   - Passed to contract `initialize()` function
   - Can be updated later by admin via `update_fee()` function
 

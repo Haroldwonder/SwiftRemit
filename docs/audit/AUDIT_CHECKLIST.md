@@ -82,7 +82,7 @@ environment (`soroban_sdk::Env::default()`) — no live network connection is re
 **In scope:**
 - All Rust source files in `src/` (smart contract)
 - Contract ABI (`abi/swiftremit-v1.json`)
-- Deployment scripts (`deploy.sh`, `setup-testnet.sh`) for logic issues
+- Deployment scripts (`scripts/deploy.sh`, `setup-testnet.sh`) for logic issues
 
 **Out of scope:**
 - `backend/` TypeScript service (separate engagement)
