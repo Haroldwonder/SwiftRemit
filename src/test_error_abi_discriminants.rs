@@ -108,7 +108,10 @@ const CONTRACT_ERRORS: &[(u32, &str)] = &[
     (83, "MalformedEvidenceHash"),
     (84, "DisputeWindowTooLong"),
     (85, "EscrowNotYetExpired"),
-    (86, "TokenNotSep41"),
+    (86, "InvalidExpiry"),
+    (87, "AdminProposalExpired"),
+    (88, "ProcessingTimeoutNotReached"),
+    (89, "TokenNotSep41"),
 ];
 
 const ABI_JSON: &str = include_str!("../abi/swiftremit-v1.json");
@@ -256,7 +259,7 @@ fn contract_error_discriminants_are_unique() {
 /// Exhaustive match: adding a variant to `ContractError` breaks compilation
 /// here until it is added to `CONTRACT_ERRORS`.
 fn code_of(error: ContractError) -> u32 {
-    match error {
+    let pinned_code = match error {
         ContractError::AlreadyInitialized => 1,
         ContractError::NotInitialized => 2,
         ContractError::InvalidAmount => 3,
@@ -340,8 +343,14 @@ fn code_of(error: ContractError) -> u32 {
         ContractError::MalformedEvidenceHash => 83,
         ContractError::DisputeWindowTooLong => 84,
         ContractError::EscrowNotYetExpired => 85,
-        ContractError::TokenNotSep41 => 86,
-    }
+        ContractError::InvalidExpiry => 86,
+        ContractError::AdminProposalExpired => 87,
+        ContractError::ProcessingTimeoutNotReached => 88,
+        ContractError::TokenNotSep41 => 89,
+    };
+    let actual_code = error as u32;
+    assert_eq!(actual_code, pinned_code, "renumbered ContractError::{error:?}");
+    actual_code
 }
 
 #[test]
@@ -433,6 +442,9 @@ fn contract_error_variants_are_all_enumerated() {
             "MalformedEvidenceHash" => ContractError::MalformedEvidenceHash,
             "DisputeWindowTooLong" => ContractError::DisputeWindowTooLong,
             "EscrowNotYetExpired" => ContractError::EscrowNotYetExpired,
+            "InvalidExpiry" => ContractError::InvalidExpiry,
+            "AdminProposalExpired" => ContractError::AdminProposalExpired,
+            "ProcessingTimeoutNotReached" => ContractError::ProcessingTimeoutNotReached,
             "TokenNotSep41" => ContractError::TokenNotSep41,
             other => {
                 mismatches.push(format!("unknown variant name in table: {other}"));

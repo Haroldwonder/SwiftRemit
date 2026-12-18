@@ -111,7 +111,7 @@ If you prefer manual setup or need to customize the process:
 
 3. **Deploy Contract**
    ```bash
-   ./deploy.sh testnet
+   ./scripts/deploy.sh testnet
    ```
 
 See [TESTNET_SETUP_GUIDE.md](TESTNET_SETUP_GUIDE.md) for complete manual instructions.

@@ -4,6 +4,7 @@
 # Verifies all components are properly installed and working
 
 set -e
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "🔍 Webhook System Verification"
 echo "================================"
@@ -168,7 +169,7 @@ if [ $FAILED -eq 0 ]; then
     echo -e "${GREEN}🎉 All checks passed! Webhook system is ready.${NC}"
     echo ""
     echo "Next steps:"
-    echo "1. Setup database: ./setup-webhooks.sh"
+    echo "1. Setup database: ./scripts/setup-webhooks.sh"
     echo "2. Start server: cd backend && npm run dev"
     echo "3. Test webhook: npm run webhook:example"
     exit 0

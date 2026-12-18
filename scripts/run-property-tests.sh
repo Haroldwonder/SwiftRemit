@@ -4,6 +4,7 @@
 # This script runs comprehensive fuzzing tests for fee calculation logic
 
 set -e
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "🧪 Running Property-Based Tests for SwiftRemit Fee Calculations"
 echo "=============================================================="

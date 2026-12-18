@@ -4,6 +4,7 @@
 # This script installs all prerequisites and builds the contract
 
 set -e
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "🚀 SwiftRemit Setup Script"
 echo "=========================="

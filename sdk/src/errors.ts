@@ -94,6 +94,9 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
   [ErrorCode.MalformedEvidenceHash]: "Evidence hash for a dispute is not a valid 32-byte SHA-256 commitment",
   [ErrorCode.DisputeWindowTooLong]: "Dispute window exceeds the maximum permitted duration",
   [ErrorCode.EscrowNotYetExpired]: "Escrow has not expired yet",
+  [ErrorCode.InvalidExpiry]: "Expiry must be in the future",
+  [ErrorCode.AdminProposalExpired]: "Admin proposal has expired",
+  [ErrorCode.ProcessingTimeoutNotReached]: "Processing timeout has not elapsed",
   [ErrorCode.TokenNotSep41]: "Address is not a SEP-41 token contract",
   // SR-192: restored variants (70, 72-80)
   [ErrorCode.NotFound]: "The requested record does not exist",
@@ -186,6 +189,9 @@ const ERROR_REMEDIATIONS: Record<ErrorCode, string> = {
   [ErrorCode.MalformedEvidenceHash]: "Supply a 32-byte SHA-256 hash as the evidence commitment.",
   [ErrorCode.DisputeWindowTooLong]: "Use a dispute window of 30 days (2,592,000 seconds) or less.",
   [ErrorCode.EscrowNotYetExpired]: "Wait until the escrow expiry deadline before requesting a refund.",
+  [ErrorCode.InvalidExpiry]: "Use a future expiry timestamp.",
+  [ErrorCode.AdminProposalExpired]: "Submit a new admin proposal.",
+  [ErrorCode.ProcessingTimeoutNotReached]: "Wait for the processing timeout before retrying.",
   [ErrorCode.TokenNotSep41]: "Use an address implementing the SEP-41 token interface.",
   // SR-192: restored variants (70, 72-80)
   [ErrorCode.NotFound]: "Verify the requested record exists before operating on it.",

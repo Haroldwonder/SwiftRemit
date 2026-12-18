@@ -239,6 +239,10 @@ const events = await server.getContractEvents(
 - Sender needs USDC balance
 - Use test token or faucet
 
+## Contract health
+
+To query a deployed contract, use [the SDK's `health(sourceAddress)` method](../sdk/README.md).
+
 ## Support
 
 - [GitHub Issues](https://github.com/richardiyamura/SwiftRemit/issues)

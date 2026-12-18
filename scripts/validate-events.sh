@@ -3,6 +3,7 @@
 # This script validates that all event emissions are properly documented
 
 set -e
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 echo "🔍 Event Documentation Validation"
 echo "=================================="

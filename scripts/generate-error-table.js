@@ -382,6 +382,81 @@ const DETAILS = {
     cause: "Setting a dispute window longer than 30 days.",
     resolution: "Use a dispute window of 30 days (2,592,000 seconds) or less.",
   },
+  BelowMinReputation: {
+    description: "Agent reputation is below the required minimum",
+    cause: "An agent's reputation is below the threshold for the operation.",
+    resolution: "Use an eligible agent.",
+  },
+  DisputeWindowExpired: {
+    description: "The dispute window has closed",
+    cause: "Submitting a dispute after the deadline.",
+    resolution: "Check the remittance's dispute deadline.",
+  },
+  MissingRecipientHash: {
+    description: "A required recipient hash is missing",
+    cause: "Recipient verification has no hash to check.",
+    resolution: "Supply the required recipient commitment.",
+  },
+  RecipientHashSchemaMismatch: {
+    description: "The recipient hash uses a different schema",
+    cause: "The supplied schema version differs from the stored version.",
+    resolution: "Use the schema version recorded on the remittance.",
+  },
+  RecipientHashMismatch: {
+    description: "The recipient hash differs from the stored commitment",
+    cause: "The supplied recipient details do not match the stored commitment.",
+    resolution: "Recompute the commitment from the original recipient details.",
+  },
+  MigrationValidationFailed: {
+    description: "Migration validation failed",
+    cause: "Imported contract state is inconsistent.",
+    resolution: "Check the exported state and validation results before retrying.",
+  },
+  MultisigQuorumRequired: {
+    description: "A multisig quorum is required",
+    cause: "Attempting a protected operation directly.",
+    resolution: "Submit a multisig proposal and gather the required approvals.",
+  },
+  InvalidTimelockDuration: {
+    description: "The timelock duration is out of range",
+    cause: "Supplying a duration outside the permitted bounds.",
+    resolution: "Use a duration within the contract's allowed range.",
+  },
+  PauseRecordNotFound: {
+    description: "The requested pause record does not exist",
+    cause: "Querying an unknown pause sequence number.",
+    resolution: "Verify the sequence number before retrying.",
+  },
+  NotFound: {
+    description: "The requested record or operation does not exist",
+    cause: "Using an unknown identifier or acting without an active operation.",
+    resolution: "Check that the target exists before retrying.",
+  },
+  EscrowNotYetExpired: {
+    description: "The escrow lock period has not elapsed",
+    cause: "Requesting a refund before the escrow expiry.",
+    resolution: "Wait until the escrow expires.",
+  },
+  InvalidExpiry: {
+    description: "KYC expiry is invalid",
+    cause: "Approving KYC with an expiry that is already due.",
+    resolution: "Supply a future expiry timestamp.",
+  },
+  AdminProposalExpired: {
+    description: "The admin proposal has expired",
+    cause: "Acting on a proposal after its deadline.",
+    resolution: "Submit a new proposal.",
+  },
+  ProcessingTimeoutNotReached: {
+    description: "The processing timeout has not elapsed",
+    cause: "Requesting a timeout action too early.",
+    resolution: "Wait for the processing timeout.",
+  },
+  TokenNotSep41: {
+    description: "The token address does not implement SEP-41",
+    cause: "The contract failed a token interface probe.",
+    resolution: "Supply a token contract that implements SEP-41.",
+  },
 };
 
 function parseVariants(rsSource) {
