@@ -84,5 +84,9 @@ export enum ErrorCode {
   MalformedEvidenceHash = 83,
   DisputeWindowTooLong = 84,
   EscrowNotYetExpired = 85,
-  TokenNotSep41 = 86,
+  InvalidExpiry = 86,
+  AdminProposalExpired = 87,
+  ProcessingTimeoutNotReached = 88,
+  TokenNotSep41 = 89,
+  AbortMigration = 90,
 }

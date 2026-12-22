@@ -29,7 +29,11 @@ describe("#1898 generated contract error mapping", () => {
   it("uses current Rust discriminants for other restored errors", () => {
     expect(ErrorCode.BelowMinReputation).toBe(70);
     expect(ErrorCode.NotFound).toBe(80);
-    expect(ErrorCode.TokenNotSep41).toBe(86);
+    expect(ErrorCode.InvalidExpiry).toBe(86);
+    expect(ErrorCode.AdminProposalExpired).toBe(87);
+    expect(ErrorCode.ProcessingTimeoutNotReached).toBe(88);
+    expect(ErrorCode.TokenNotSep41).toBe(89);
+    expect(ErrorCode.AbortMigration).toBe(90);
   });
 });
 
