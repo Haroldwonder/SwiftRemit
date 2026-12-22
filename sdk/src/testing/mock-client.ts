@@ -1466,6 +1466,17 @@ export class SwiftRemitMockClient {
     return { txHash: fakeTxHash() };
   }
 
+  async batchSetKycApproved(
+    _admin: string,
+    users: string[],
+    approved: boolean,
+    expiry: bigint = 0n,
+  ): Promise<MockTxResult> {
+    await this._applyFaults();
+    for (const user of users) this.kycApprovals.set(user, { approved, expiry });
+    return { txHash: fakeTxHash() };
+  }
+
   // ─── Circuit breaker write operations ─────────────────────────────────────
 
   async pause(_admin: string): Promise<MockTxResult> {

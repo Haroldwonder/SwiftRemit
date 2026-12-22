@@ -1607,6 +1607,55 @@ export class SwiftRemitClient {
     ]);
   }
 
+  /**
+   * Approve or revoke KYC for many users in a single `batch_set_kyc_approved`
+   * call. Requires admin. Every address is validated up front and the batch is
+   * capped at the contract's `MAX_KYC_BATCH_SIZE` limit.
+   */
+  async batchSetKycApproved(
+    admin: string,
+    users: string[],
+    approved: boolean,
+    expiry: bigint = 0n
+  ): Promise<Transaction> {
+    if (!Array.isArray(users) || users.length === 0) {
+      throw new SwiftRemitError(
+        ErrorCode.InvalidBatchSize,
+        "KYC batch must contain at least one user"
+      );
+    }
+    if (users.length > MAX_KYC_BATCH_SIZE) {
+      throw new SwiftRemitError(
+        ErrorCode.InvalidBatchSize,
+        `Batch size ${users.length} exceeds MAX_KYC_BATCH_SIZE (${MAX_KYC_BATCH_SIZE})`
+      );
+    }
+    validateAddress(admin);
+    users.forEach((user, i) => {
+      try {
+        validateAddress(user);
+      } catch (err) {
+        if (err instanceof SwiftRemitError) {
+          throw new SwiftRemitError(err.code, `Batch entry [${i}]: ${err.message}`);
+        }
+        throw err;
+      }
+    });
+    const entriesScVal = xdr.ScVal.scvVec(
+      users.map((user) =>
+        xdr.ScVal.scvVec([
+          addressToScVal(user),
+          boolToScVal(approved),
+          u64ToScVal(expiry),
+        ])
+      )
+    );
+    return this.prepareTransaction(admin, "batch_set_kyc_approved", [
+      addressToScVal(admin),
+      entriesScVal,
+    ]);
+  }
+
   /** Returns whether `user` has non-expired KYC approval. */
   async isKycApproved(sourceAddress: string, user?: string): Promise<boolean> {
     const val = await this.simulateCall(sourceAddress, "is_kyc_approved", [addressToScVal(user ?? sourceAddress)]);
