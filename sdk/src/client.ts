@@ -1543,7 +1543,7 @@ export class SwiftRemitClient {
 
   /** Set blacklist status through the non-deprecated contract method. Admin only. */
   async setBlacklistStatus(admin: string, user: string, blacklisted: boolean): Promise<Transaction> {
-    return this.prepareTransaction(admin, "set_blacklist_status", [
+    return this.prepareTransaction(admin, "set_user_blacklisted", [
       addressToScVal(user),
       boolToScVal(blacklisted),
     ]);

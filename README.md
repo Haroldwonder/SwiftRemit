@@ -283,6 +283,7 @@ The contract exposes 134 public functions from a single `#[contractimpl] impl Sw
 | `expire_proposal(proposal_id)` | Transitions a TTL-expired proposal to `Expired` | none (callable by anyone) |
 | `cleanup_expired_proposals(caller, proposal_ids)` | Deletes executed/expired proposals to reclaim storage | admin (`Admin` role) required |
 | `get_proposal(proposal_id)` | Fetches a proposal record | none (public query) |
+| `get_vote_status(proposal_id, voter)` | Returns whether `voter` has already voted on the proposal | none (public query) |
 | `get_quorum()` | Returns the governance quorum threshold | none (public query) |
 | `get_timelock_seconds()` | Returns the governance timelock duration | none (public query) |
 | `get_admin_list()` | Returns the list of current admin addresses | none (public query) |

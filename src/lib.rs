@@ -5269,6 +5269,11 @@ pub fn cancel_admin_proposal(env: Env, caller: Address) -> Result<(), ContractEr
         storage::get_proposal(&env, proposal_id)
     }
 
+    /// Returns whether `voter` has already cast a vote on `proposal_id`.
+    pub fn get_vote_status(env: Env, proposal_id: u64, voter: Address) -> bool {
+        storage::has_governance_voted(&env, proposal_id, &voter)
+    }
+
     /// Returns the current governance quorum threshold.
     pub fn get_quorum(env: Env) -> u32 {
         storage::get_governance_quorum(&env)
