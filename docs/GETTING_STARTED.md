@@ -5,7 +5,7 @@ wallet, check limits, quote a fee, create a remittance, track its status, and ha
 start to finish, against Stellar testnet.
 
 If you're contributing to SwiftRemit itself (running the full stack locally), see
-[CONTRIBUTING.md](CONTRIBUTING.md) instead.
+[CONTRIBUTING.md](../CONTRIBUTING.md) instead.
 
 ## 1. Install
 
@@ -111,7 +111,7 @@ console.log("Status:", remittance.status);
 | `DailyLimitExceeded` | Corridor daily cap hit | Wait for reset or use a different corridor |
 | `Simulation failed` | RPC or contract error | Check `SOROBAN_RPC_URL` and `CONTRACT_ID` |
 
-For the full error/code list, see [src/errors.rs](src/errors.rs) or [API.md](API.md).
+For the full error/code list, see [src/errors.rs](../src/errors.rs) or [API.md](../API.md).
 
 ---
 
@@ -122,7 +122,7 @@ Agents confirm payouts to recipients and are the counterparty registered by an a
 1. **Registration** — an admin calls `registerAgent(admin, agentAddress)`. There is no
    self-service agent registration; contact the deploying admin.
 2. **KYC** — agent identity/compliance checks happen off-chain via your anchor integration; see
-   [ANCHOR_QUICKSTART.md](ANCHOR_QUICKSTART.md) for the anchor-facing SEP-24 flow.
+   [ANCHOR_QUICKSTART.md](../ANCHOR_QUICKSTART.md) for the anchor-facing SEP-24 flow.
 3. **Confirming payouts** — once a remittance is `Pending`/`Processing` and the agent has paid the
    recipient off-chain, the agent confirms on-chain:
    ```typescript
@@ -150,13 +150,13 @@ Agents confirm payouts to recipients and are the counterparty registered by an a
 4. **Withdrawal** — `client.withdrawFees(admin, to)` and
    `client.withdrawIntegratorFees(admin, to, integrator)` sweep accumulated fees.
 
-Full method reference: [sdk/src/client.ts](sdk/src/client.ts). Contract-level details:
-[API.md](API.md) and [src/lib.rs](src/lib.rs).
+Full method reference: [sdk/src/client.ts](../sdk/src/client.ts). Contract-level details:
+[API.md](../API.md) and [src/lib.rs](../src/lib.rs).
 
 ## Running the sample app
 
 A minimal runnable end-to-end script (sender flow) lives at
-[sdk/examples/quickstart.ts](sdk/examples/quickstart.ts) — create the `.env` from step 2 inside
+[sdk/examples/quickstart.ts](../sdk/examples/quickstart.ts) — create the `.env` from step 2 inside
 `sdk/`, fill in funded testnet secrets, then run:
 
 ```bash
@@ -167,4 +167,4 @@ npx tsx examples/quickstart.ts
 ## Setting up local testnet infrastructure
 
 If you need to deploy your own contract instance to testnet (rather than using an existing
-`CONTRACT_ID`), see [TESTNET_SETUP_GUIDE.md](TESTNET_SETUP_GUIDE.md).
+`CONTRACT_ID`), see [TESTNET_SETUP_GUIDE.md](../TESTNET_SETUP_GUIDE.md).
