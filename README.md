@@ -466,7 +466,7 @@ This automated script will:
 - Run a complete test remittance flow
 - Save all configuration files
 
-**📖 For detailed instructions:** [QUICK_START.md](QUICK_START.md) | [TESTNET_SETUP_GUIDE.md](TESTNET_SETUP_GUIDE.md)
+**📖 For detailed instructions:** [docs/GETTING_STARTED.md](docs/GETTING_STARTED.md) | [SETUP_GUIDE.md](SETUP_GUIDE.md) | [setup-testnet.sh](setup-testnet.sh)
 
 ### Contract-Only Deployment
 
