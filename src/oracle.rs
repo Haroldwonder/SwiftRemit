@@ -80,6 +80,16 @@ pub fn get_staleness_window(env: &Env) -> u32 {
     storage::get_oracle_staleness_window(env).unwrap_or(ORACLE_STALENESS_LEDGERS)
 }
 
+/// Removes the configured oracle address and staleness window.
+///
+/// After this call `get_oracle_address` returns `None` and
+/// `get_fx_rate_guarded` returns `Ok(None)`, so callers fall back to
+/// off-chain FX rates.
+pub fn clear_oracle(env: &Env) {
+    storage::clear_oracle_address(env);
+    storage::clear_oracle_staleness_window(env);
+}
+
 // ─── FX Rate type ────────────────────────────────────────────────────────────
 
 /// An FX rate reading returned by the oracle.

@@ -154,7 +154,7 @@ pub use storage::*;
 pub use transaction_controller::*;
 pub use transitions::*;
 pub use oracle::{
-    configure_oracle, get_fx_rate_guarded, get_oracle_address, set_oracle_address,
+    clear_oracle, configure_oracle, get_fx_rate_guarded, get_oracle_address, set_oracle_address,
     validate_rate, FxRate, ORACLE_STALENESS_LEDGERS, ORACLE_RATE_MIN_BPS, ORACLE_RATE_MAX_BPS,
 };
 pub use recipient_verification::{
@@ -644,6 +644,28 @@ impl SwiftRemitContract {
                 oracle::set_staleness_window(&env, window);
             }
         }
+
+        Ok(())
+    }
+
+    /// Removes the configured oracle address and staleness window.
+    ///
+    /// After clearing, `get_oracle()` returns `None` and `get_oracle_rate()`
+    /// returns `Ok(None)`, so callers fall back to off-chain FX rates.
+    ///
+    /// # Authorization
+    ///
+    /// Requires authentication from a registered admin.
+    ///
+    /// # Errors
+    ///
+    /// * `ContractError::Unauthorized` — caller is not an admin.
+    pub fn clear_oracle(env: Env, caller: Address) -> Result<(), ContractError> {
+        caller.require_auth();
+        require_admin(&env, &caller)?;
+
+        oracle::clear_oracle(&env);
+        emit_oracle_cleared(&env, caller);
 
         Ok(())
     }
