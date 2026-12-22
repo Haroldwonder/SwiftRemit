@@ -1276,14 +1276,15 @@ export class SwiftRemitClient {
     return this.processExpiredRemittances(caller, [remittanceId]);
   }
 
-  /** Get the global remittance auto-expiry window in seconds (0 = disabled). */
+  /**
+   * Get the global remittance auto-expiry window in seconds (0 = disabled).
+   *
+   * The contract does not export a dedicated getter for this setting, so it is
+   * read from the aggregated `get_config` snapshot.
+   */
   async getRemittanceExpiryWindow(sourceAddress: string): Promise<bigint> {
-    const val = await this.simulateCall(
-      sourceAddress,
-      "get_remittance_expiry_window",
-      []
-    );
-    return BigInt(scValToNative(val) as number);
+    const config = await this.getConfig(sourceAddress);
+    return config.processingTimeoutSeconds;
   }
 
   /**
