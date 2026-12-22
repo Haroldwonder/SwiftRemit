@@ -1196,6 +1196,23 @@ export class SwiftRemitClient {
     ]);
   }
 
+  /**
+   * Remove the daily send limit for a currency/country corridor (admin only).
+   *
+   * After this call the corridor is unrestricted until a new limit is set via
+   * {@link setDailyLimit}. Throws {@link ErrorCode.NotFound} when no limit exists.
+   */
+  async removeDailyLimit(
+    admin: string,
+    currency: string,
+    country: string
+  ): Promise<Transaction> {
+    return this.prepareTransaction(admin, "remove_daily_limit", [
+      stringToScVal(currency),
+      stringToScVal(country),
+    ]);
+  }
+
   /** Set per-agent daily withdrawal cap (admin only). */
   async setAgentDailyCap(
     admin: string,
@@ -1415,6 +1432,22 @@ export class SwiftRemitClient {
     return estimate;
   }
 
+  /**
+   * Returns the frozen fee breakdown for an existing remittance.
+   *
+   * Unlike {@link estimateFee}, this reads the fees quoted when the remittance
+   * was created rather than re-pricing against current configuration.
+   */
+  async breakdownFromPlatformFee(
+    sourceAddress: string,
+    remittanceId: bigint
+  ): Promise<FeeBreakdown> {
+    const val = await this.simulateCall(sourceAddress, "breakdown_from_platform_fee", [
+      u64ToScVal(remittanceId),
+    ]);
+    return parseFeeBreakdown(val);
+  }
+
   /** Check whether `voterAddress` has already voted on `proposalId`. */
   async getVoteStatus(
     sourceAddress: string,
@@ -1532,6 +1565,18 @@ export class SwiftRemitClient {
   async getWhitelistedTokens(sourceAddress: string): Promise<string[]> {
     const val = await this.simulateCall(sourceAddress, "get_whitelisted_tokens", []);
     return (scValToNative(val) as { toString(): string }[]).map((a) => a.toString());
+  }
+
+  /** Returns the cached SEP-41 decimals for a whitelisted token, or null if unknown. */
+  async getWhitelistedTokenDecimals(
+    sourceAddress: string,
+    token: string
+  ): Promise<number | null> {
+    const val = await this.simulateCall(sourceAddress, "get_whitelisted_token_decimals", [
+      addressToScVal(token),
+    ]);
+    const native = scValToNative(val);
+    return native != null ? Number(native) : null;
   }
 
   // ─── Blacklist ───────────────────────────────────────────────────────────────
