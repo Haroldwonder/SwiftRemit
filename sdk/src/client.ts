@@ -47,6 +47,7 @@ import type {
   RateLimitStatus,
   TransactionRecord,
   MigrationSnapshot,
+  MigrationBatch,
   BatchSettlementEntry,
   Role,
   RemittanceStatus,
@@ -91,6 +92,7 @@ import {
   parseRateLimitStatus,
   parseTransactionRecord,
   parseMigrationSnapshot,
+  migrationBatchToScVal,
   batchSettlementEntryToScVal,
   adminOperationTypeToScVal,
   parsePendingOperation,
@@ -557,6 +559,34 @@ export class SwiftRemitClient {
       [
         addressToScVal(sender),
         u64ToScVal(offset),
+        u64ToScVal(limit),
+      ]
+    );
+    return (scValToNative(val) as number[]).map(BigInt);
+  }
+
+  /**
+   * Get a page of remittance IDs created by `sender` via the contract's
+   * shard-aware `get_sender_remittances` getter.
+   *
+   * @param sourceAddress - Query account address
+   * @param sender - Sender address to filter remittances
+   * @param start - Zero-based index of the first result to return
+   * @param limit - Maximum results to return (capped at 100 by the contract)
+   * @returns Array of remittance IDs for the sender
+   */
+  async getSenderRemittances(
+    sourceAddress: string,
+    sender: string,
+    start: bigint,
+    limit: bigint
+  ): Promise<bigint[]> {
+    const val = await this.simulateCall(
+      sourceAddress,
+      "get_sender_remittances",
+      [
+        addressToScVal(sender),
+        u64ToScVal(start),
         u64ToScVal(limit),
       ]
     );
@@ -1579,6 +1609,55 @@ export class SwiftRemitClient {
     ]);
   }
 
+  /**
+   * Approve or revoke KYC for many users in a single `batch_set_kyc_approved`
+   * call. Requires admin. Every address is validated up front and the batch is
+   * capped at the contract's `MAX_KYC_BATCH_SIZE` limit.
+   */
+  async batchSetKycApproved(
+    admin: string,
+    users: string[],
+    approved: boolean,
+    expiry: bigint = 0n
+  ): Promise<Transaction> {
+    if (!Array.isArray(users) || users.length === 0) {
+      throw new SwiftRemitError(
+        ErrorCode.InvalidBatchSize,
+        "KYC batch must contain at least one user"
+      );
+    }
+    if (users.length > MAX_KYC_BATCH_SIZE) {
+      throw new SwiftRemitError(
+        ErrorCode.InvalidBatchSize,
+        `Batch size ${users.length} exceeds MAX_KYC_BATCH_SIZE (${MAX_KYC_BATCH_SIZE})`
+      );
+    }
+    validateAddress(admin);
+    users.forEach((user, i) => {
+      try {
+        validateAddress(user);
+      } catch (err) {
+        if (err instanceof SwiftRemitError) {
+          throw new SwiftRemitError(err.code, `Batch entry [${i}]: ${err.message}`);
+        }
+        throw err;
+      }
+    });
+    const entriesScVal = xdr.ScVal.scvVec(
+      users.map((user) =>
+        xdr.ScVal.scvVec([
+          addressToScVal(user),
+          boolToScVal(approved),
+          u64ToScVal(expiry),
+        ])
+      )
+    );
+    return this.prepareTransaction(admin, "batch_set_kyc_approved", [
+      addressToScVal(admin),
+      entriesScVal,
+    ]);
+  }
+
   /** Returns whether `user` has non-expired KYC approval. */
   async isKycApproved(sourceAddress: string, user?: string): Promise<boolean> {
     const val = await this.simulateCall(sourceAddress, "is_kyc_approved", [addressToScVal(user ?? sourceAddress)]);
@@ -2026,6 +2105,30 @@ export class SwiftRemitClient {
     return (scValToNative(val) as number[]).map((id) => BigInt(id));
   }
 
+  /**
+   * Get a page of remittance IDs assigned to `agent` via the contract's
+   * shard-aware `get_agent_remittances` getter.
+   *
+   * @param sourceAddress - Query account address
+   * @param agent - Agent address to filter remittances
+   * @param start - Zero-based index of the first result to return
+   * @param limit - Maximum results to return (capped at 100 by the contract)
+   * @returns Array of remittance IDs for the agent
+   */
+  async getAgentRemittances(
+    sourceAddress: string,
+    agent: string,
+    start: bigint,
+    limit: bigint
+  ): Promise<bigint[]> {
+    const val = await this.simulateCall(sourceAddress, "get_agent_remittances", [
+      addressToScVal(agent),
+      u64ToScVal(start),
+      u64ToScVal(limit),
+    ]);
+    return (scValToNative(val) as number[]).map((id) => BigInt(id));
+  }
+
   /** Iterate remittance IDs by agent, stopping when the next page is empty. */
   async *iterateRemittancesByAgent(
     agent: string,
@@ -2221,6 +2324,18 @@ export class SwiftRemitClient {
     return parseMigrationSnapshot(val);
   }
 
+  /**
+   * Imports one hash-verified batch of migrated state. Requires admin.
+   * Batches must be imported in order; the migration lock clears after the
+   * final batch.
+   */
+  async importMigrationBatch(admin: string, batch: MigrationBatch): Promise<Transaction> {
+    return this.prepareTransaction(admin, "import_migration_batch", [
+      addressToScVal(admin),
+      migrationBatchToScVal(batch),
+    ]);
+  }
+
   // ─── Misc ────────────────────────────────────────────────────────────────────
 
   /** Returns the deployed contract's semantic version string. */
@@ -2320,6 +2435,39 @@ export class SwiftRemitClient {
       u32ToScVal(threshold),
       u64ToScVal(ttlSeconds),
     ]);
+  }
+
+  /**
+   * Proposes a change to the multi-sig threshold and operation TTL.
+   *
+   * Required once the current threshold is > 1: the change goes through the same
+   * propose/approve quorum flow as any other high-impact admin operation, so the
+   * quorum guard cannot be weakened unilaterally. The returned transaction's
+   * `returnValue` is the new operation ID (see `parseU64ReturnValue`).
+   *
+   * Requires admin. Throws {@link ErrorCode.InvalidMultiSigThreshold} when
+   * `newThreshold` is 0.
+   */
+  async proposeMultisigConfig(
+    proposer: string,
+    newThreshold: number,
+    newTtlSeconds: bigint
+  ): Promise<Transaction> {
+    return this.prepareTransaction(proposer, "propose_multisig_config", [
+      addressToScVal(proposer),
+      u32ToScVal(newThreshold),
+      u64ToScVal(newTtlSeconds),
+    ]);
+  }
+
+  /**
+   * Cancels a pending two-step admin transfer proposal.
+   *
+   * Requires an existing admin as caller. Throws
+   * {@link ErrorCode.NoPendingAdminTransfer} when nothing is pending.
+   */
+  async cancelAdminProposal(caller: string): Promise<Transaction> {
+    return this.prepareTransaction(caller, "cancel_admin_proposal", [addressToScVal(caller)]);
   }
 
   /**

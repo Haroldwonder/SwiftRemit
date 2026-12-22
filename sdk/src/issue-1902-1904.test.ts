@@ -63,6 +63,27 @@ describe("#1902 KYC wrapper", () => {
     expect(prepare.mock.calls[0][2][1].b()).toBe(true);
   });
 
+  it("prepares a batch KYC update with validated addresses", async () => {
+    const sdk = client();
+    const prepare = vi.spyOn(sdk, "prepareTransaction").mockResolvedValue({} as never);
+    const users = [Keypair.random().publicKey(), Keypair.random().publicKey()];
+    await sdk.batchSetKycApproved(admin, users, true, 2_000_000_000n);
+    expect(prepare.mock.calls[0][1]).toBe("batch_set_kyc_approved");
+    expect(prepare.mock.calls[0][2]).toHaveLength(2);
+    const entries = prepare.mock.calls[0][2][1].vec()!;
+    expect(entries).toHaveLength(2);
+    expect(entries[0].vec()![1].b()).toBe(true);
+  });
+
+  it("rejects invalid addresses and oversized KYC batches", async () => {
+    const sdk = client();
+    vi.spyOn(sdk, "prepareTransaction").mockResolvedValue({} as never);
+    await expect(sdk.batchSetKycApproved(admin, ["not-an-address"], true)).rejects.toThrow();
+    await expect(sdk.batchSetKycApproved(admin, [], true)).rejects.toThrow();
+    const tooMany = Array.from({ length: 51 }, () => Keypair.random().publicKey());
+    await expect(sdk.batchSetKycApproved(admin, tooMany, true)).rejects.toThrow();
+  });
+
   it("supports one- and two-address KYC queries", async () => {
     const sdk = client();
     const simulate = vi.spyOn(sdk as unknown as {

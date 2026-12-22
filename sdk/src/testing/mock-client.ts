@@ -323,6 +323,24 @@ export class SwiftRemitMockClient {
     return ids.slice(Number(offset), Number(offset) + Number(limit));
   }
 
+  async getSenderRemittances(
+    _sourceAddress: string,
+    sender: string,
+    start: bigint,
+    limit: bigint,
+  ): Promise<bigint[]> {
+    return this.getRemittancesBySender(_sourceAddress, sender, start, limit);
+  }
+
+  async getAgentRemittances(
+    _sourceAddress: string,
+    agent: string,
+    start: bigint,
+    limit: bigint,
+  ): Promise<bigint[]> {
+    return this.getRemittancesByAgent(_sourceAddress, agent, start, limit);
+  }
+
   async getRemittancesByAgent(
     _sourceAddress: string,
     agent: string,
@@ -1428,6 +1446,43 @@ export class SwiftRemitMockClient {
     return { txHash: fakeTxHash() };
   }
 
+  async proposeMultisigConfig(
+    proposer: string,
+    newThreshold: number,
+    newTtlSeconds: bigint,
+  ): Promise<MockTxResult> {
+    await this._applyFaults();
+    if (newThreshold === 0)
+      throw new SwiftRemitError(ErrorCode.InvalidMultiSigThreshold, `${newThreshold}`);
+    const id = this.nextOperationId++;
+    const now = BigInt(Math.floor(Date.now() / 1000));
+    this.pendingOperations.set(id, {
+      id,
+      operationType: "UpdateMultisigConfig",
+      proposer,
+      approvers: [proposer],
+      threshold: this._multisigThreshold,
+      proposedAt: now,
+      ttlSeconds: this._multisigTtlSeconds,
+      feeBps: 0,
+      withdrawTo: null,
+    });
+    if (this._multisigThreshold === 1) {
+      this._multisigThreshold = newThreshold;
+      this._multisigTtlSeconds = newTtlSeconds;
+      this.pendingOperations.delete(id);
+    }
+    return { txHash: fakeTxHash(), id };
+  }
+
+  async cancelAdminProposal(_caller: string): Promise<MockTxResult> {
+    await this._applyFaults();
+    if (this._pendingAdminTransfer === null)
+      throw new SwiftRemitError(ErrorCode.NoPendingAdminTransfer, "no pending admin transfer");
+    this._pendingAdminTransfer = null;
+    return { txHash: fakeTxHash() };
+  }
+
   // ─── Blacklist / KYC write operations ─────────────────────────────────────
 
   async setBlacklistStatus(_admin: string, user: string, blacklisted: boolean): Promise<MockTxResult> {
@@ -1445,6 +1500,17 @@ export class SwiftRemitMockClient {
   ): Promise<MockTxResult> {
     await this._applyFaults();
     this.kycApprovals.set(user, { approved, expiry });
+    return { txHash: fakeTxHash() };
+  }
+
+  async batchSetKycApproved(
+    _admin: string,
+    users: string[],
+    approved: boolean,
+    expiry: bigint = 0n,
+  ): Promise<MockTxResult> {
+    await this._applyFaults();
+    for (const user of users) this.kycApprovals.set(user, { approved, expiry });
     return { txHash: fakeTxHash() };
   }
 

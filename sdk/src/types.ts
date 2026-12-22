@@ -159,6 +159,18 @@ export interface Remittance {
   failedAt: bigint | null;
   /** Ledger timestamp after which anyone can call expireRemittance to refund the sender */
   expiresAt: bigint | null;
+  /** Protocol fee quoted at creation, frozen for settlement (defaults to 0n when absent) */
+  protocolFee?: bigint;
+  /** Optional settlement proof configuration */
+  settlementConfig?: SettlementConfig | null;
+  /** Hex-encoded 32-byte dispute evidence hash */
+  disputeEvidence?: string | null;
+}
+
+/** Settlement proof configuration attached to a remittance. */
+export interface SettlementConfig {
+  requireProof: boolean;
+  oracleAddress: string | null;
 }
 
 /** A single partial payout disbursement record for a remittance. */
@@ -514,6 +526,18 @@ export interface MigrationSnapshot {
   verificationHash: string;
 }
 
+/**
+ * One hash-verified batch of migrated state, mirroring `MigrationBatch` in
+ * `src/migration.rs`. `batchHash` is the hex-encoded 32-byte integrity hash.
+ */
+export interface MigrationBatch {
+  batchNumber: number;
+  totalBatches: number;
+  remittances: Remittance[];
+  /** Hex-encoded 32-byte batch hash */
+  batchHash: string;
+}
+
 // ─── Batch settlement / netting ─────────────────────────────────────────────
 
 export interface BatchSettlementEntry {
@@ -526,7 +550,12 @@ export interface BatchSettlementResult {
 
 // ─── Multi-sig admin operations ─────────────────────────────────────────────
 
-export type AdminOperationType = "UpdateFee" | "WithdrawFees" | "Pause" | "Unpause";
+export type AdminOperationType =
+  | "UpdateFee"
+  | "WithdrawFees"
+  | "Pause"
+  | "Unpause"
+  | "UpdateMultisigConfig";
 
 export interface PendingOperation {
   id: bigint;

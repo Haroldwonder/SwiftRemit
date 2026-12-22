@@ -1,6 +1,7 @@
 export {
   SwiftRemitClient,
   MAX_BATCH_SIZE,
+  MAX_KYC_BATCH_SIZE,
   // SR-198: bounds on transaction-confirmation polling
   CONFIRMATION_POLL_INTERVAL_MS,
   DEFAULT_CONFIRMATION_WAIT_MS,
@@ -75,6 +76,8 @@ export type {
   TransactionRecord,
   TransactionState,
   MigrationSnapshot,
+  MigrationBatch,
+  SettlementConfig,
   BatchSettlementEntry,
   BatchSettlementResult,
   AdminOperationType,

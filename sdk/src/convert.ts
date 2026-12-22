@@ -30,6 +30,7 @@ import type {
   TransactionRecord,
   TransactionState,
   MigrationSnapshot,
+  MigrationBatch,
   BatchSettlementEntry,
   BatchSettlementResult,
   Role,
@@ -596,6 +597,102 @@ export function parseMigrationSnapshot(val: xdr.ScVal): MigrationSnapshot {
     persistentData: (map["persistent_data"] as Record<string, unknown>) ?? {},
     verificationHash: hash instanceof Uint8Array ? Buffer.from(hash).toString("hex") : String(hash),
   };
+}
+
+/**
+ * Encode a contract `Remittance` struct as an ScVal map, matching the Soroban
+ * wire format for `#[contracttype]` structs. Mirrors `Remittance` in
+ * `src/types.rs`.
+ */
+export function remittanceToScVal(remittance: Remittance): xdr.ScVal {
+  const settlementConfig =
+    remittance.settlementConfig != null
+      ? dataEnumToScVal(
+          "Some",
+          xdr.ScVal.scvMap([
+            new xdr.ScMapEntry({
+              key: xdr.ScVal.scvSymbol("require_proof"),
+              val: boolToScVal(remittance.settlementConfig.requireProof),
+            }),
+            new xdr.ScMapEntry({
+              key: xdr.ScVal.scvSymbol("oracle_address"),
+              val: optionToScVal(
+                remittance.settlementConfig.oracleAddress
+                  ? addressToScVal(remittance.settlementConfig.oracleAddress)
+                  : undefined
+              ),
+            }),
+          ])
+        )
+      : unitEnumToScVal("None");
+
+  const disputeEvidence =
+    remittance.disputeEvidence != null
+      ? dataEnumToScVal("Some", bytes32HexToScVal(remittance.disputeEvidence))
+      : unitEnumToScVal("None");
+
+  return xdr.ScVal.scvMap([
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("id"), val: u64ToScVal(remittance.id) }),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("sender"), val: addressToScVal(remittance.sender) }),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("agent"), val: addressToScVal(remittance.agent) }),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("amount"), val: i128ToScVal(remittance.amount) }),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("fee"), val: i128ToScVal(remittance.fee) }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("protocol_fee"),
+      val: i128ToScVal(remittance.protocolFee ?? 0n),
+    }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("status"),
+      val: unitEnumToScVal(remittance.status),
+    }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("expiry"),
+      val: optionToScVal(remittance.expiry != null ? u64ToScVal(remittance.expiry) : undefined),
+    }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("settlement_config"),
+      val: settlementConfig,
+    }),
+    new xdr.ScMapEntry({ key: xdr.ScVal.scvSymbol("token"), val: addressToScVal(remittance.token) }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("created_at"),
+      val: u64ToScVal(remittance.createdAt),
+    }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("failed_at"),
+      val: optionToScVal(remittance.failedAt != null ? u64ToScVal(remittance.failedAt) : undefined),
+    }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("dispute_evidence"),
+      val: disputeEvidence,
+    }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("expires_at"),
+      val: optionToScVal(remittance.expiresAt != null ? u64ToScVal(remittance.expiresAt) : undefined),
+    }),
+  ]);
+}
+
+/** Encode a `MigrationBatch` struct as an ScVal map (see `src/migration.rs`). */
+export function migrationBatchToScVal(batch: MigrationBatch): xdr.ScVal {
+  return xdr.ScVal.scvMap([
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("batch_number"),
+      val: u32ToScVal(batch.batchNumber),
+    }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("total_batches"),
+      val: u32ToScVal(batch.totalBatches),
+    }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("remittances"),
+      val: xdr.ScVal.scvVec(batch.remittances.map(remittanceToScVal)),
+    }),
+    new xdr.ScMapEntry({
+      key: xdr.ScVal.scvSymbol("batch_hash"),
+      val: bytes32HexToScVal(batch.batchHash),
+    }),
+  ]);
 }
 
 export function batchSettlementEntryToScVal(entry: BatchSettlementEntry): xdr.ScVal {
