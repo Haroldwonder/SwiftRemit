@@ -618,6 +618,13 @@ impl ErrorHandler {
                 ErrorSeverity::Medium,
             ),
 
+            ContractError::InvalidProcessingTimeout => (
+                91,
+                SorobanString::from_str(env, "Processing timeout is outside the permitted range"),
+                ErrorCategory::Validation,
+                ErrorSeverity::Medium,
+            ),
+
             ContractError::InvalidExpiry => (
                 87,
                 SorobanString::from_str(env, "Remittance expiry must be in the future"),

@@ -12,6 +12,19 @@
 /// escrow record would otherwise expire.
 pub const PROCESSING_WINDOW_LEDGERS: u32 = 120_960; // ~7 days at 5s/ledger
 
+/// Minimum permitted value for the processing recovery timeout (#1834).
+///
+/// One hour, in seconds. `set_processing_timeout` rejects anything smaller so
+/// an admin cannot make the recovery window so short that a sender can claw
+/// back escrow while an agent is still mid-payout.
+pub const MIN_PROCESSING_TIMEOUT_SECONDS: u64 = 60 * 60;
+
+/// Maximum permitted value for the processing recovery timeout (#1834).
+///
+/// Thirty days, in seconds. Bounds the timeout so `entered_processing_at +
+/// timeout` can never overflow and the recovery window stays meaningful.
+pub const MAX_PROCESSING_TIMEOUT_SECONDS: u64 = 30 * 24 * 60 * 60;
+
 // ============================================================================
 // Batch Processing Limits
 // ============================================================================

@@ -352,4 +352,10 @@ pub enum ContractError {
 
     /// Migration abort operation.
     AbortMigration = 90,
+
+    /// Processing timeout is outside the permitted range (#1834).
+    ///
+    /// Must be between `config::MIN_PROCESSING_TIMEOUT_SECONDS` (1 hour) and
+    /// `config::MAX_PROCESSING_TIMEOUT_SECONDS` (30 days).
+    InvalidProcessingTimeout = 91,
 }

@@ -1695,6 +1695,14 @@ impl SwiftRemitContract {
     /// stuck in `Processing` (admin only).
     pub fn set_processing_timeout(env: Env, caller: Address, seconds: u64) -> Result<(), ContractError> {
         require_admin(&env, &caller)?;
+        // #1834: bound the timeout so it can neither be zero (instant recovery
+        // while an agent is mid-payout) nor so large that the recovery
+        // deadline overflows.
+        if seconds < crate::config::MIN_PROCESSING_TIMEOUT_SECONDS
+            || seconds > crate::config::MAX_PROCESSING_TIMEOUT_SECONDS
+        {
+            return Err(ContractError::InvalidProcessingTimeout);
+        }
         storage::set_processing_timeout(&env, seconds);
         Ok(())
     }
