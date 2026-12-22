@@ -4333,6 +4333,9 @@ pub fn cancel_admin_proposal(env: Env, caller: Address) -> Result<(), ContractEr
         treasury: Address,
     ) -> Result<(), ContractError> {
         require_admin(&env, &caller)?;
+        if treasury == env.current_contract_address() {
+            return Err(ContractError::InvalidAddress);
+        }
         let old_treasury = get_treasury(&env).ok();
         set_treasury(&env, &treasury);
         emit_treasury_updated(&env, caller, old_treasury, treasury);
