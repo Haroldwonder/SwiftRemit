@@ -749,6 +749,53 @@ export class SwiftRemitClient {
     return parseContractConfig(val);
   }
 
+  /** Get the processing timeout (seconds) after which a sender may recover a remittance stuck in `Processing`. */
+  async getProcessingTimeout(sourceAddress: string): Promise<bigint> {
+    const val = await this.simulateCall(
+      sourceAddress,
+      "get_processing_timeout",
+      []
+    );
+    return BigInt(scValToNative(val) as number);
+  }
+
+  /**
+   * Set the processing timeout (seconds) after which a sender may recover a
+   * remittance stuck in `Processing` (admin only).
+   *
+   * @param admin - Admin account address
+   * @param seconds - Timeout in seconds; must be greater than zero
+   */
+  async setProcessingTimeout(
+    admin: string,
+    seconds: number | bigint
+  ): Promise<void> {
+    const timeout = typeof seconds === "bigint" ? seconds : BigInt(seconds);
+    if (timeout <= 0n) {
+      throw new Error("Processing timeout must be greater than zero");
+    }
+    await this.submitTransaction(admin, "set_processing_timeout", [
+      addressToScVal(admin),
+      nativeToScVal(timeout, { type: "u64" }),
+    ]);
+  }
+
+  /**
+   * Recover the undisbursed remainder of a remittance stuck in `Processing`
+   * once the processing timeout has elapsed.
+   *
+   * @param caller - Remittance sender address
+   * @param remittanceId - Remittance identifier
+   */
+  async recoverProcessingRemittance(
+    caller: string,
+    remittanceId: number | bigint
+  ): Promise<void> {
+    await this.submitTransaction(caller, "recover_processing_remittance", [
+      nativeToScVal(BigInt(remittanceId), { type: "u64" }),
+    ]);
+  }
+
   /** Get agent stats. */
   async getAgentStats(
     sourceAddress: string,
