@@ -1784,6 +1784,11 @@ pub fn compute_agent_reputation(stats: &AgentStats) -> u32 {
     score.min(100)
 }
 
+/// Protocol default escrow TTL (seconds) used when the configured global TTL is
+/// 0 (#1843). Guarantees every escrow has a sender exit path via
+/// `refund_escrow` / `process_expired_escrows`.
+pub const DEFAULT_ESCROW_TTL: u64 = 86_400;
+
 pub fn get_escrow_ttl(env: &Env) -> Result<u64, ContractError> {
     env.storage()
         .instance()

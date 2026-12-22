@@ -1,6 +1,6 @@
 import { FC, useState, FormEvent } from 'react'
 import { signTransaction } from '@stellar/freighter-api'
-import { Networks, TransactionBuilder } from '@stellar/stellar-sdk'
+import { Networks, StrKey, TransactionBuilder } from '@stellar/stellar-sdk'
 import { SwiftRemitClient, SwiftRemitError } from '../../../sdk/src/index.js'
 
 const RPC_URL = import.meta.env.VITE_SOROBAN_RPC_URL || 'https://soroban-testnet.stellar.org'
@@ -112,6 +112,12 @@ export function memoValidationError(value: string): string | null {
   return `Memo must be at most ${MEMO_MAX_BYTES} bytes (UTF-8); currently ${bytes} bytes.`
 }
 
+/** Validation message for an agent address that is not a Stellar Ed25519 public key. */
+export function agentAddressValidationError(value: string): string | null {
+  if (StrKey.isValidEd25519PublicKey(value.trim())) return null
+  return 'Agent address must be a valid Stellar public key (starts with G).'
+}
+
 /** Convert a decimal amount string to stroops without floating point rounding. */
 export function amountToStroops(amount: string): bigint {
   if (typeof amount !== 'string') throw new Error('Amount must be a string')
@@ -195,6 +201,11 @@ const CreateRemittance: FC<CreateRemittanceProps> = ({ walletAddress, contractId
 
       if (!selectedToken) {
         throw new Error('Please select a token')
+      }
+
+      const agentError = agentAddressValidationError(agentAddress)
+      if (agentError) {
+        throw new Error(agentError)
       }
 
       const amountInStroops = amountToStroops(amount)
@@ -291,8 +302,15 @@ const CreateRemittance: FC<CreateRemittanceProps> = ({ walletAddress, contractId
             value={agentAddress}
             onChange={(e) => setAgentAddress(e.target.value)}
             placeholder="GXXXXXXX..."
+            aria-describedby="agent-address-error"
+            aria-invalid={agentAddressValidationError(agentAddress) ? true : undefined}
             required
           />
+          {agentAddressValidationError(agentAddress) && (
+            <small id="agent-address-error" className="field-error" role="alert">
+              {agentAddressValidationError(agentAddress)}
+            </small>
+          )}
         </div>
 
         <div className="form-group">
@@ -330,7 +348,11 @@ const CreateRemittance: FC<CreateRemittanceProps> = ({ walletAddress, contractId
           )}
         </div>
 
-        <button type="submit" disabled={loading} className="btn-primary">
+        <button
+          type="submit"
+          disabled={loading || agentAddressValidationError(agentAddress) !== null}
+          className="btn-primary"
+        >
           {loading ? 'Creating...' : 'Create Remittance'}
         </button>
       </form>

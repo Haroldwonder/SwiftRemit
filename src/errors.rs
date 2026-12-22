@@ -352,4 +352,7 @@ pub enum ContractError {
 
     /// Migration abort operation.
     AbortMigration = 90,
+
+    /// Escrow TTL is invalid (must not be `u64::MAX`).
+    InvalidEscrowTtl = 91,
 }

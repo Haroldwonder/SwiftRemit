@@ -28,13 +28,13 @@ describe("ErrorCode enum", () => {
     expect(ErrorCode.MalformedEvidenceHash).toBe(83);
   });
 
-  it("covers all 71 contract error codes without duplicates", () => {
+  it("covers all 75 contract error codes without duplicates", () => {
     const codes = Object.values(ErrorCode).filter(
       (v): v is number => typeof v === "number"
     );
-    expect(codes.length).toBe(71);
+    expect(codes.length).toBe(75);
     const unique = new Set(codes);
-    expect(unique.size).toBe(71);
+    expect(unique.size).toBe(75);
   });
 
   it("round-trips every code through SwiftRemitError with a message and remediation", () => {

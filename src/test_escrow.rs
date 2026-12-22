@@ -111,6 +111,42 @@ fn test_process_expired_escrows_refunds_ttl_expired() {
     assert_eq!(token_balance(&token, &sender), 1000);
 }
 
+/// #1843: an escrow created while the global TTL is 0 must still be refundable
+/// by the sender once the protocol default TTL elapses.
+#[test]
+fn test_escrow_created_with_zero_ttl_has_sender_exit_path() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let admin = Address::generate(&env);
+    let sender = Address::generate(&env);
+    let recipient = Address::generate(&env);
+
+    let token = create_token_contract(&env, &admin);
+    token.mint(&sender, &1000);
+
+    let contract = create_swiftremit_contract(&env);
+    contract.initialize(&admin, &token.address, &250, &3600, &0, &admin);
+    assert_eq!(contract.get_escrow_ttl(), 0);
+
+    let before = env.ledger().timestamp();
+    let transfer_id = contract.create_escrow(&sender, &recipient, &500);
+    let escrow = contract.get_escrow(&transfer_id);
+    assert_eq!(escrow.expiry, Some(before + 86_400));
+
+    // Not yet expired: the sender cannot reclaim early.
+    assert_eq!(
+        contract.try_refund_escrow(&transfer_id),
+        Err(Ok(ContractError::EscrowNotYetExpired))
+    );
+
+    env.ledger().with_mut(|li| li.timestamp += 86_400);
+    contract.refund_escrow(&transfer_id);
+
+    assert_eq!(contract.get_escrow(&transfer_id).status, EscrowStatus::Refunded);
+    assert_eq!(token_balance(&token, &sender), 1000);
+}
+
 #[test]
 fn test_release_escrow() {
     let env = Env::default();
