@@ -307,7 +307,7 @@ This comprehensive property-based testing approach provides strong assurance tha
 
 ### Core Implementation
 
-#### [src/test_fee_property.rs](src/test_fee_property.rs)
+#### [src/test_fee_property.rs](../../src/test_fee_property.rs)
 **Type**: Rust test module  
 **Status**: ✅ Complete and ready to run  
 **Size**: ~670 lines  
@@ -338,58 +338,20 @@ prop_fee_monotonic_increase()               // 100 cases
 
 ### Documentation
 
-#### [PROPERTY_BASED_TESTING.md](PROPERTY_BASED_TESTING.md)
-**Type**: Markdown documentation  
-**Status**: ✅ Complete  
-**Purpose**: Comprehensive user guide for running property-based tests
+This page is the single source of truth for the fee property-based test suite. It covers:
 
-**Sections**:
 - Overview of property-based testing
 - Tested properties and invariants
-- Test categories and breakdown
-- Running instructions with examples
-- Test input ranges
-- Expected output examples
-- Common issues and solutions
-- CI/CD integration
-- Performance benchmarks
-- Manual fee calculation helper
-- References and quick commands
-
-#### [PROPERTY_BASED_TESTING_SUMMARY.md](PROPERTY_BASED_TESTING_SUMMARY.md)
-**Type**: Markdown summary  
-**Status**: ✅ Complete  
-**Purpose**: Executive summary of implementation
-
-**Sections**:
-- Completed implementation overview
-- Test categories (450+ cases total)
+- Test categories and breakdown (450+ cases total)
 - Input generation strategies
-- Key features implemented
-- Quick start guide
-- Test coverage matrix
-- Safety properties guaranteed
-- Integration steps
-- Next steps and enhancements
-
-#### [PROPERTY_BASED_TESTING_EXAMPLES.md](PROPERTY_BASED_TESTING_EXAMPLES.md)
-**Type**: Markdown with examples  
-**Status**: ✅ Complete  
-**Purpose**: Concrete examples of test runs and output
-
-**Sections**:
-- Running first test with expected output
-- Standard testing run examples
-- Intensive fuzzing run examples
-- Overflow scenario testing
-- Determinism testing examples
-- Fee breakdown examples
-- Failure scenario walkthrough
-- Performance metrics
-- Verbose output examples
-- Edge case examples
-- Regression testing
-- CI/CD integration example
+- Running instructions with examples
+- Test input ranges and expected output examples
+- Common issues and solutions
+- CI/CD integration and performance benchmarks
+- Manual fee calculation helper
+- Safety properties guaranteed and test coverage matrix
+- Failure scenario walkthroughs and edge case examples
+- References and quick commands
 
 ---
 
@@ -416,9 +378,9 @@ cargo test test_fee_property --lib -- --nocapture
 ```
 
 ### 4. Read the Documentation
-- **For overview**: Start with [PROPERTY_BASED_TESTING_SUMMARY.md](PROPERTY_BASED_TESTING_SUMMARY.md)
-- **For usage**: See [PROPERTY_BASED_TESTING.md](PROPERTY_BASED_TESTING.md)
-- **For examples**: Check [PROPERTY_BASED_TESTING_EXAMPLES.md](PROPERTY_BASED_TESTING_EXAMPLES.md)
+- **For overview**: See the [Test Index](#test-index) above
+- **For usage**: See [Getting Started](#-getting-started) and the sections on this page
+- **For examples**: See the test functions in [src/test_fee_property.rs](../../src/test_fee_property.rs)
 
 ---
 
