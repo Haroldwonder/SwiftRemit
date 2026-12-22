@@ -300,7 +300,7 @@ curl http://your-domain.com/health
 
 For issues or questions:
 - Check [ASSET_VERIFICATION.md](ASSET_VERIFICATION.md) for detailed documentation
-- Review [IMPLEMENTATION_NOTES.md](IMPLEMENTATION_NOTES.md) for architecture details
+- Review [ASSET_VERIFICATION.md](ASSET_VERIFICATION.md) for architecture details
 - Open an issue on GitHub
 - Join Stellar Discord: https://discord.gg/stellar
 
