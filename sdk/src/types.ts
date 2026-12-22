@@ -350,6 +350,35 @@ export interface Proposal {
   executeAfter: bigint | null;
 }
 
+export type UpgradeStatus = "Pending" | "Approved" | "Ready" | "Executed" | "Rejected";
+
+/** A contract-upgrade proposal tracked by the on-chain upgrade governance module. */
+export interface UpgradeProposal {
+  /** Unique proposal ID (32-byte hash of wasm_hash + timestamp), hex-encoded. */
+  id: string;
+  /** New WASM code hash, hex-encoded. */
+  wasmHash: string;
+  status: UpgradeStatus;
+  /** Ledger timestamp when the proposal was created. */
+  createdAt: bigint;
+  /** Ledger timestamp when the timelock expires (0 until approved). */
+  timelockExpiresAt: bigint;
+  /** Admin addresses that have approved the proposal. */
+  approvals: string[];
+  /** Admin who created the proposal. */
+  proposer: string;
+}
+
+/** Read-only preview returned by `simulate_upgrade`. */
+export interface UpgradeSimulationResult {
+  currentSchemaVersion: number;
+  newSchemaVersion: number;
+  schemaVersionDelta: number;
+  estimatedMigrationSteps: number;
+  affectedStorageKeys: string[];
+  requiresMigration: boolean;
+}
+
 export interface GovernanceConfig {
   /** Minimum number of admin approvals required to pass a proposal */
   quorum: number;
