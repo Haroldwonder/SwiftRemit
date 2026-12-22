@@ -2063,6 +2063,66 @@ export class SwiftRemitClient {
     return native != null ? BigInt(native as number) : null;
   }
 
+  // ─── Corridor volume cap ─────────────────────────────────────────────────────
+
+  /** Returns the accumulated corridor volume within the current window. */
+  async getCorridorVolume(
+    sourceAddress: string,
+    currency: string,
+    country: string
+  ): Promise<bigint> {
+    const val = await this.simulateCall(sourceAddress, "get_corridor_volume", [
+      stringToScVal(currency),
+      stringToScVal(country),
+    ]);
+    return BigInt(scValToNative(val) as number);
+  }
+
+  /** Configures the cumulative volume cap for a corridor (admin only). */
+  async setCorridorVolumeCap(
+    admin: string,
+    currency: string,
+    country: string,
+    maxVolume: bigint,
+    windowSeconds: bigint
+  ): Promise<Transaction> {
+    return this.prepareTransaction(admin, "set_corridor_volume_cap", [
+      addressToScVal(admin),
+      stringToScVal(currency),
+      stringToScVal(country),
+      i128ToScVal(maxVolume),
+      u64ToScVal(windowSeconds),
+    ]);
+  }
+
+  /** Records corridor volume, enforcing the configured cap (admin only). */
+  async recordCorridorVolume(
+    admin: string,
+    currency: string,
+    country: string,
+    amount: bigint
+  ): Promise<Transaction> {
+    return this.prepareTransaction(admin, "record_corridor_volume", [
+      addressToScVal(admin),
+      stringToScVal(currency),
+      stringToScVal(country),
+      i128ToScVal(amount),
+    ]);
+  }
+
+  /** Advances the corridor volume window and resets the accumulator (admin only). */
+  async advanceCorridorWindow(
+    admin: string,
+    currency: string,
+    country: string
+  ): Promise<Transaction> {
+    return this.prepareTransaction(admin, "advance_corridor_window", [
+      addressToScVal(admin),
+      stringToScVal(currency),
+      stringToScVal(country),
+    ]);
+  }
+
   /** Sets the dispute window in seconds (max 30 days). Requires admin. */
   async setDisputeWindow(admin: string, seconds: bigint): Promise<Transaction> {
     return this.prepareTransaction(admin, "set_dispute_window", [u64ToScVal(seconds)]);
