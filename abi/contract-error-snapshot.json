@@ -85,6 +85,7 @@
     { "code": 83, "name": "MalformedEvidenceHash" },
     { "code": 84, "name": "DisputeWindowTooLong" },
     { "code": 85, "name": "EscrowNotYetExpired" },
-    { "code": 86, "name": "TokenNotSep41" }
+    { "code": 86, "name": "TokenNotSep41" },
+    { "code": 91, "name": "InvalidEscrowTtl" }
   ]
 }
