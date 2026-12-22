@@ -564,6 +564,34 @@ export class SwiftRemitClient {
   }
 
   /**
+   * Get a page of remittance IDs created by `sender` via the contract's
+   * shard-aware `get_sender_remittances` getter.
+   *
+   * @param sourceAddress - Query account address
+   * @param sender - Sender address to filter remittances
+   * @param start - Zero-based index of the first result to return
+   * @param limit - Maximum results to return (capped at 100 by the contract)
+   * @returns Array of remittance IDs for the sender
+   */
+  async getSenderRemittances(
+    sourceAddress: string,
+    sender: string,
+    start: bigint,
+    limit: bigint
+  ): Promise<bigint[]> {
+    const val = await this.simulateCall(
+      sourceAddress,
+      "get_sender_remittances",
+      [
+        addressToScVal(sender),
+        u64ToScVal(start),
+        u64ToScVal(limit),
+      ]
+    );
+    return (scValToNative(val) as number[]).map(BigInt);
+  }
+
+  /**
    * Iterate remittance IDs by sender until the next page is empty.
    * The sender is used as the simulation source unless options.sourceAddress is specified.
    */
@@ -2021,6 +2049,30 @@ export class SwiftRemitClient {
     const val = await this.simulateCall(sourceAddress, "get_remittances_by_agent", [
       addressToScVal(agent),
       u64ToScVal(offset),
+      u64ToScVal(limit),
+    ]);
+    return (scValToNative(val) as number[]).map((id) => BigInt(id));
+  }
+
+  /**
+   * Get a page of remittance IDs assigned to `agent` via the contract's
+   * shard-aware `get_agent_remittances` getter.
+   *
+   * @param sourceAddress - Query account address
+   * @param agent - Agent address to filter remittances
+   * @param start - Zero-based index of the first result to return
+   * @param limit - Maximum results to return (capped at 100 by the contract)
+   * @returns Array of remittance IDs for the agent
+   */
+  async getAgentRemittances(
+    sourceAddress: string,
+    agent: string,
+    start: bigint,
+    limit: bigint
+  ): Promise<bigint[]> {
+    const val = await this.simulateCall(sourceAddress, "get_agent_remittances", [
+      addressToScVal(agent),
+      u64ToScVal(start),
       u64ToScVal(limit),
     ]);
     return (scValToNative(val) as number[]).map((id) => BigInt(id));

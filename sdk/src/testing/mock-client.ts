@@ -323,6 +323,24 @@ export class SwiftRemitMockClient {
     return ids.slice(Number(offset), Number(offset) + Number(limit));
   }
 
+  async getSenderRemittances(
+    _sourceAddress: string,
+    sender: string,
+    start: bigint,
+    limit: bigint,
+  ): Promise<bigint[]> {
+    return this.getRemittancesBySender(_sourceAddress, sender, start, limit);
+  }
+
+  async getAgentRemittances(
+    _sourceAddress: string,
+    agent: string,
+    start: bigint,
+    limit: bigint,
+  ): Promise<bigint[]> {
+    return this.getRemittancesByAgent(_sourceAddress, agent, start, limit);
+  }
+
   async getRemittancesByAgent(
     _sourceAddress: string,
     agent: string,
