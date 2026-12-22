@@ -519,12 +519,30 @@ impl SwiftRemitContract {
     ///
     /// * `Ok(())` - Agent successfully registered
     /// * `Err(ContractError::NotInitialized)` - Contract not initialized
+    /// * `Err(ContractError::UserBlacklisted)` - `agent` is blacklisted (#1841)
+    /// * `Err(ContractError::AgentAlreadyRegistered)` - `agent` is already registered
+    ///
+    /// # Blacklisting after registration (#1841)
+    ///
+    /// Blacklisting an address that is already a registered agent does **not**
+    /// revoke the registration or the `Settler` role. Instead the blacklist is
+    /// enforced at settlement time: `confirm_payout`, partial payout and batch
+    /// settlement all reject a blacklisted agent with `UserBlacklisted`, so the
+    /// agent cannot move funds while blacklisted. Removing the address from the
+    /// blacklist restores its ability to settle. Use `remove_agent` to revoke
+    /// the registration itself.
     ///
     /// # Authorization
     ///
     /// Requires authentication from a registered admin.
     pub fn register_agent(env: Env, caller: Address, agent: Address, kyc_hash: Option<soroban_sdk::BytesN<32>>) -> Result<(), ContractError> {
         require_admin(&env, &caller)?;
+
+        // #1841: A blacklisted address must never be onboarded as an agent.
+        // Checked before any state mutation so a rejected call leaves no trace.
+        if is_user_blacklisted(&env, &agent) {
+            return Err(ContractError::UserBlacklisted);
+        }
 
         if is_agent_registered(&env, &agent) {
             return Err(ContractError::AgentAlreadyRegistered);
