@@ -84,6 +84,8 @@ mod test_volume_cap;
 #[cfg(test)]
 mod test_issue_1832;
 #[cfg(test)]
+mod test_issue_1835;
+#[cfg(test)]
 mod test_issues_1826_1827_1828_1829;
 
 
@@ -1714,7 +1716,15 @@ impl SwiftRemitContract {
         {
             return Err(ContractError::InvalidProcessingTimeout);
         }
+        let old = storage::get_processing_timeout(&env);
         storage::set_processing_timeout(&env, seconds);
+        crate::events::emit_config_updated(
+            &env,
+            soroban_sdk::symbol_short!("proc_to"),
+            old,
+            seconds,
+            caller.clone(),
+        );
         Ok(())
     }
 
