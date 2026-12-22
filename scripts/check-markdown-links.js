@@ -51,21 +51,31 @@ function extractHeadingSlugs(content) {
 
 const LINK_RE = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
 
+// Reference-style definitions: [label]: target "optional title"
+const REF_DEF_RE = /^[ \t]{0,3}\[[^\]]+\]:[ \t]*<?([^\s>]+)>?/gm;
+
+function extractLinks(content) {
+  const links = [];
+  let match;
+  LINK_RE.lastIndex = 0;
+  while ((match = LINK_RE.exec(content)) !== null) links.push(match[1]);
+  REF_DEF_RE.lastIndex = 0;
+  while ((match = REF_DEF_RE.exec(content)) !== null) links.push(match[1]);
+  return links;
+}
+
 function checkFile(file, allFiles) {
   const content = fs.readFileSync(file, 'utf8');
   const dir = path.dirname(file);
   const problems = [];
-  let match;
 
-  while ((match = LINK_RE.exec(content)) !== null) {
-    let link = match[1];
-
+  for (const link of extractLinks(content)) {
     if (/^(https?:|mailto:)/i.test(link)) continue;
     if (link.startsWith('#')) {
       const slugs = extractHeadingSlugs(content);
       const anchor = link.slice(1).toLowerCase();
       if (anchor && !slugs.has(anchor)) {
-        problems.push(`  broken anchor: ${match[0]}`);
+        problems.push(`  broken anchor: ${link}`);
       }
       continue;
     }
@@ -73,7 +83,13 @@ function checkFile(file, allFiles) {
     const [targetPath, anchor] = link.split('#');
     if (!targetPath) continue;
 
-    const resolved = path.resolve(dir, decodeURIComponent(targetPath));
+    let decoded;
+    try {
+      decoded = decodeURIComponent(targetPath);
+    } catch {
+      decoded = targetPath;
+    }
+    const resolved = path.resolve(dir, decoded);
     if (!fs.existsSync(resolved)) {
       problems.push(`  broken link: ${link} -> ${path.relative(ROOT, resolved)}`);
       continue;

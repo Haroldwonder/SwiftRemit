@@ -200,6 +200,8 @@ verify:
 	cd frontend && npm run lint && npx tsc --noEmit
 	@echo "▶ sdk: lint, test"
 	cd sdk && npm run lint && npm test
+	@echo "▶ docs: internal markdown links"
+	node scripts/check-markdown-links.js
 	@echo "✅ verify complete"
 
 # Help
