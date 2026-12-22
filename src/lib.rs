@@ -635,6 +635,8 @@ impl SwiftRemitContract {
         caller.require_auth();
         require_admin(&env, &caller)?;
 
+        let old_oracle = oracle::get_oracle_address(&env);
+
         // Validate and store oracle address.
         oracle::configure_oracle(&env, &oracle)?;
 
@@ -644,6 +646,15 @@ impl SwiftRemitContract {
                 oracle::set_staleness_window(&env, window);
             }
         }
+
+        let staleness_window = oracle::get_staleness_window(&env);
+        crate::events::emit_oracle_updated(
+            &env,
+            caller,
+            old_oracle,
+            oracle,
+            staleness_window,
+        );
 
         Ok(())
     }
