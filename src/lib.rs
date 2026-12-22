@@ -526,6 +526,10 @@ impl SwiftRemitContract {
     pub fn register_agent(env: Env, caller: Address, agent: Address, kyc_hash: Option<soroban_sdk::BytesN<32>>) -> Result<(), ContractError> {
         require_admin(&env, &caller)?;
 
+        if is_agent_registered(&env, &agent) {
+            return Err(ContractError::AgentAlreadyRegistered);
+        }
+
         set_agent_registered(&env, &agent, true);
         assign_role(&env, &agent, &Role::Settler);
 
@@ -536,6 +540,43 @@ impl SwiftRemitContract {
         // Event: Agent registered - Fires when admin adds a new agent to the approved list
         // Used by off-chain systems to track which addresses can confirm payouts
         emit_agent_registered(&env, agent, caller.clone(), kyc_hash);
+
+        Ok(())
+    }
+
+    /// Updates the KYC metadata hash stored for an already-registered agent.
+    ///
+    /// Only the contract admin can update an agent's KYC hash. The agent must
+    /// already be registered; use `register_agent` to onboard a new agent.
+    ///
+    /// # Arguments
+    ///
+    /// * `env` - The contract execution environment
+    /// * `caller` - Address of the admin authorizing the update
+    /// * `agent` - Address of the registered agent
+    /// * `kyc_hash` - New KYC metadata hash to store
+    ///
+    /// # Returns
+    ///
+    /// * `Ok(())` - KYC hash successfully updated
+    /// * `Err(ContractError::AgentNotRegistered)` - Agent is not registered
+    ///
+    /// # Authorization
+    ///
+    /// Requires authentication from a registered admin.
+    pub fn update_agent_kyc_hash(
+        env: Env,
+        caller: Address,
+        agent: Address,
+        kyc_hash: soroban_sdk::BytesN<32>,
+    ) -> Result<(), ContractError> {
+        require_admin(&env, &caller)?;
+
+        if !is_agent_registered(&env, &agent) {
+            return Err(ContractError::AgentNotRegistered);
+        }
+
+        set_agent_kyc_hash(&env, &agent, &kyc_hash);
 
         Ok(())
     }
