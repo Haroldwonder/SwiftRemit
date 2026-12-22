@@ -361,6 +361,14 @@ export class SwiftRemitMockClient {
     return Array.from(this.tokens);
   }
 
+  async getWhitelistedTokenDecimals(
+    _sourceAddress: string,
+    token: string,
+  ): Promise<number | null> {
+    await this._applyFaults();
+    return this.tokens.has(token) ? 7 : null;
+  }
+
   async getPlatformFeeBps(_sourceAddress: string): Promise<number> {
     await this._applyFaults();
     return this._feeBps;
@@ -778,6 +786,24 @@ export class SwiftRemitMockClient {
     };
   }
 
+  async breakdownFromPlatformFee(
+    _sourceAddress: string,
+    remittanceId: bigint,
+  ): Promise<FeeBreakdown> {
+    await this._applyFaults();
+    const remittance = this.remittances.get(remittanceId.toString());
+    if (!remittance) {
+      throw new SwiftRemitError(ErrorCode.RemittanceNotFound, `${remittanceId}`);
+    }
+    const platformFee = remittance.fee;
+    const protocolFee = remittance.protocolFee ?? 0n;
+    return {
+      platformFee,
+      protocolFee,
+      netAmount: remittance.amount - platformFee - protocolFee,
+    };
+  }
+
   // ─── Write operations (apply state directly, return MockTxResult) ────────────
 
   async createRemittance(params: CreateRemittanceParams): Promise<MockTxResult> {
@@ -1117,6 +1143,16 @@ export class SwiftRemitMockClient {
       used: 0n,
       resetsAt: new Date(Date.now() + 86_400_000),
     });
+    return { txHash: fakeTxHash() };
+  }
+
+  async removeDailyLimit(
+    _admin: string,
+    currency: string,
+    country: string,
+  ): Promise<MockTxResult> {
+    await this._applyFaults();
+    this.dailyLimits.delete(`*:${currency}:${country}`);
     return { txHash: fakeTxHash() };
   }
 

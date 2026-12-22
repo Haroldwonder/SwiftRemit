@@ -254,6 +254,16 @@ export interface CreateRemittanceParams {
   recipientHash?: Buffer;
 }
 
+/**
+ * Parameters for `createSettlement`, mirroring `create_settlement` in
+ * `src/lib.rs` (sender, agent, amount, expiry, token, idempotency_key,
+ * settlement_config, recipient_hash, integrator).
+ */
+export interface CreateSettlementParams extends CreateRemittanceParams {
+  /** Optional partner/integrator address for fee-sharing accrual. */
+  integrator?: string;
+}
+
 /** Retry policy for a specific operation or operation category. */
 export interface RetryPolicy {
   /** Number of retry attempts (0 = call once and fail on error). */
