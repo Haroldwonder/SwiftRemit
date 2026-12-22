@@ -1003,12 +1003,8 @@ export class SwiftRemitMockClient {
     return { txHash: fakeTxHash() };
   }
 
-  async expireRemittance(_caller: string, remittanceId: bigint): Promise<MockTxResult> {
-    await this._applyFaults();
-    const r = this._requireRemittance(remittanceId);
-    this._transition(r, "Cancelled");
-    this.remittances.set(remittanceId, { ...r, status: "Cancelled" });
-    return { txHash: fakeTxHash() };
+  async expireRemittance(caller: string, remittanceId: bigint): Promise<MockTxResult> {
+    return this.processExpiredRemittances(caller, [remittanceId]);
   }
 
   async processExpiredRemittances(

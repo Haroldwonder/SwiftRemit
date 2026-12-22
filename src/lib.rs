@@ -2399,6 +2399,29 @@ impl SwiftRemitContract {
         get_remittance(&env, remittance_id)
     }
 
+    /// Returns the recorded partial payout history for a remittance.
+    ///
+    /// Read-only: no auth required and no state changes. Records are returned in
+    /// the order they were recorded. Returns an empty vector when no partial
+    /// payouts have been recorded for the remittance.
+    ///
+    /// # Arguments
+    ///
+    /// * `env` - The contract execution environment
+    /// * `remittance_id` - ID of the remittance to query
+    ///
+    /// # Returns
+    ///
+    /// * `Ok(Vec<PartialPayoutRecord>)` - Partial payout records in recorded order
+    /// * `Err(ContractError::RemittanceNotFound)` - Remittance ID does not exist
+    pub fn get_partial_payout_history(
+        env: Env,
+        remittance_id: u64,
+    ) -> Result<Vec<PartialPayoutRecord>, ContractError> {
+        get_remittance(&env, remittance_id)?;
+        Ok(storage::get_partial_payout_history(&env, remittance_id))
+    }
+
     /// Returns a paginated list of remittance IDs for a given sender.
     ///
     /// # Arguments

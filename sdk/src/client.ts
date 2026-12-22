@@ -1265,24 +1265,26 @@ export class SwiftRemitClient {
 
   // ── #836: Time-based remittance expiry ──────────────────────────────────────
 
-  /** Expire a pending remittance after its expiry window (permissionless). */
+  /**
+   * Expire a pending remittance after its expiry window (permissionless).
+   * Delegates to the contract's batch entry point `process_expired_remittances`.
+   */
   async expireRemittance(
     caller: string,
     remittanceId: bigint
   ): Promise<Transaction> {
-    return this.prepareTransaction(caller, "expire_remittance", [
-      u64ToScVal(remittanceId),
-    ]);
+    return this.processExpiredRemittances(caller, [remittanceId]);
   }
 
-  /** Get the global remittance auto-expiry window in seconds (0 = disabled). */
+  /**
+   * Get the global remittance auto-expiry window in seconds (0 = disabled).
+   *
+   * The contract does not export a dedicated getter for this setting, so it is
+   * read from the aggregated `get_config` snapshot.
+   */
   async getRemittanceExpiryWindow(sourceAddress: string): Promise<bigint> {
-    const val = await this.simulateCall(
-      sourceAddress,
-      "get_remittance_expiry_window",
-      []
-    );
-    return BigInt(scValToNative(val) as number);
+    const config = await this.getConfig(sourceAddress);
+    return config.processingTimeoutSeconds;
   }
 
   /**

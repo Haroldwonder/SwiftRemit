@@ -53,6 +53,17 @@ describe("#1903 canonical blacklist wrapper", () => {
   });
 });
 
+describe("#1978 expireRemittance contract entry point", () => {
+  it("routes through process_expired_remittances with a single ID", async () => {
+    const sdk = client();
+    const prepare = vi.spyOn(sdk, "prepareTransaction").mockResolvedValue({} as never);
+    await sdk.expireRemittance(user, 42n);
+    expect(prepare.mock.calls[0][1]).toBe("process_expired_remittances");
+    expect(prepare.mock.calls[0][2]).toHaveLength(1);
+    expect(prepare.mock.calls[0][2][0].vec()).toHaveLength(1);
+  });
+});
+
 describe("#1902 KYC wrapper", () => {
   it("prepares an admin update with approved flag and expiry", async () => {
     const sdk = client();

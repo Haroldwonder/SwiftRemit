@@ -85,4 +85,11 @@ export enum ErrorCode {
   DisputeWindowTooLong = 84,
   EscrowNotYetExpired = 85,
   TokenNotSep41 = 86,
+  DailyLimitExceeded = 81,
+  EscrowLocked = 82,
+  MixedTokenBatch = 91,
+  InvalidInput = 92,
+  InvalidRateLimitConfig = 93,
+  InvalidRecipientHash = 94,
+  TimelockNotElapsed = 95,
 }
