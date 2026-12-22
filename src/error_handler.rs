@@ -625,6 +625,13 @@ impl ErrorHandler {
                 ErrorSeverity::Medium,
             ),
 
+            ContractError::InvalidStalenessWindow => (
+                92,
+                SorobanString::from_str(env, "Oracle staleness window is outside the permitted range"),
+                ErrorCategory::Validation,
+                ErrorSeverity::Medium,
+            ),
+
             ContractError::InvalidExpiry => (
                 87,
                 SorobanString::from_str(env, "Remittance expiry must be in the future"),
