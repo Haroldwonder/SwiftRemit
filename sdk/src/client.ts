@@ -2424,6 +2424,39 @@ export class SwiftRemitClient {
   }
 
   /**
+   * Proposes a change to the multi-sig threshold and operation TTL.
+   *
+   * Required once the current threshold is > 1: the change goes through the same
+   * propose/approve quorum flow as any other high-impact admin operation, so the
+   * quorum guard cannot be weakened unilaterally. The returned transaction's
+   * `returnValue` is the new operation ID (see `parseU64ReturnValue`).
+   *
+   * Requires admin. Throws {@link ErrorCode.InvalidMultiSigThreshold} when
+   * `newThreshold` is 0.
+   */
+  async proposeMultisigConfig(
+    proposer: string,
+    newThreshold: number,
+    newTtlSeconds: bigint
+  ): Promise<Transaction> {
+    return this.prepareTransaction(proposer, "propose_multisig_config", [
+      addressToScVal(proposer),
+      u32ToScVal(newThreshold),
+      u64ToScVal(newTtlSeconds),
+    ]);
+  }
+
+  /**
+   * Cancels a pending two-step admin transfer proposal.
+   *
+   * Requires an existing admin as caller. Throws
+   * {@link ErrorCode.NoPendingAdminTransfer} when nothing is pending.
+   */
+  async cancelAdminProposal(caller: string): Promise<Transaction> {
+    return this.prepareTransaction(caller, "cancel_admin_proposal", [addressToScVal(caller)]);
+  }
+
+  /**
    * Subscribe to remittance contract events via polling.
    * Returns an unsubscribe function that stops polling when called.
    */

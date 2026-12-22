@@ -526,7 +526,12 @@ export interface BatchSettlementResult {
 
 // ─── Multi-sig admin operations ─────────────────────────────────────────────
 
-export type AdminOperationType = "UpdateFee" | "WithdrawFees" | "Pause" | "Unpause";
+export type AdminOperationType =
+  | "UpdateFee"
+  | "WithdrawFees"
+  | "Pause"
+  | "Unpause"
+  | "UpdateMultisigConfig";
 
 export interface PendingOperation {
   id: bigint;
