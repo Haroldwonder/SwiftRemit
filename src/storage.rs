@@ -2508,6 +2508,13 @@ pub fn get_oracle_staleness_window(env: &Env) -> Option<u32> {
         .get(&DataKey::OracleStalenessWindow)
 }
 
+/// Removes the oracle staleness window (reverts to the default window).
+pub fn clear_oracle_staleness_window(env: &Env) {
+    env.storage()
+        .instance()
+        .remove(&DataKey::OracleStalenessWindow);
+}
+
 // ═══════════════════════════════════════════════════════════════════════════
 // Corridor Volume Cap Storage Functions
 // ═══════════════════════════════════════════════════════════════════════════

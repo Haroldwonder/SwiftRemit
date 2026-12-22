@@ -74,6 +74,18 @@ fn test_update_treasury_unauthorized() {
 }
 
 #[test]
+fn test_update_treasury_rejects_contract_address() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let (contract, admin) = setup(&env);
+    let contract_address = contract.address.clone();
+
+    let result = contract.try_update_treasury(&admin, &contract_address);
+    assert_eq!(result, Err(Ok(ContractError::InvalidAddress)));
+}
+
+#[test]
 fn test_update_treasury_emits_event() {
     let env = Env::default();
     env.mock_all_auths();

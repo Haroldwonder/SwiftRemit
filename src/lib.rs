@@ -154,7 +154,7 @@ pub use storage::*;
 pub use transaction_controller::*;
 pub use transitions::*;
 pub use oracle::{
-    configure_oracle, get_fx_rate_guarded, get_oracle_address, set_oracle_address,
+    clear_oracle, configure_oracle, get_fx_rate_guarded, get_oracle_address, set_oracle_address,
     validate_rate, FxRate, ORACLE_STALENESS_LEDGERS, ORACLE_RATE_MIN_BPS, ORACLE_RATE_MAX_BPS,
 };
 pub use recipient_verification::{
@@ -519,12 +519,34 @@ impl SwiftRemitContract {
     ///
     /// * `Ok(())` - Agent successfully registered
     /// * `Err(ContractError::NotInitialized)` - Contract not initialized
+    /// * `Err(ContractError::UserBlacklisted)` - `agent` is blacklisted (#1841)
+    /// * `Err(ContractError::AgentAlreadyRegistered)` - `agent` is already registered
+    ///
+    /// # Blacklisting after registration (#1841)
+    ///
+    /// Blacklisting an address that is already a registered agent does **not**
+    /// revoke the registration or the `Settler` role. Instead the blacklist is
+    /// enforced at settlement time: `confirm_payout`, partial payout and batch
+    /// settlement all reject a blacklisted agent with `UserBlacklisted`, so the
+    /// agent cannot move funds while blacklisted. Removing the address from the
+    /// blacklist restores its ability to settle. Use `remove_agent` to revoke
+    /// the registration itself.
     ///
     /// # Authorization
     ///
     /// Requires authentication from a registered admin.
     pub fn register_agent(env: Env, caller: Address, agent: Address, kyc_hash: Option<soroban_sdk::BytesN<32>>) -> Result<(), ContractError> {
         require_admin(&env, &caller)?;
+
+        // #1841: A blacklisted address must never be onboarded as an agent.
+        // Checked before any state mutation so a rejected call leaves no trace.
+        if is_user_blacklisted(&env, &agent) {
+            return Err(ContractError::UserBlacklisted);
+        }
+
+        if is_agent_registered(&env, &agent) {
+            return Err(ContractError::AgentAlreadyRegistered);
+        }
 
         set_agent_registered(&env, &agent, true);
         assign_role(&env, &agent, &Role::Settler);
@@ -536,6 +558,43 @@ impl SwiftRemitContract {
         // Event: Agent registered - Fires when admin adds a new agent to the approved list
         // Used by off-chain systems to track which addresses can confirm payouts
         emit_agent_registered(&env, agent, caller.clone(), kyc_hash);
+
+        Ok(())
+    }
+
+    /// Updates the KYC metadata hash stored for an already-registered agent.
+    ///
+    /// Only the contract admin can update an agent's KYC hash. The agent must
+    /// already be registered; use `register_agent` to onboard a new agent.
+    ///
+    /// # Arguments
+    ///
+    /// * `env` - The contract execution environment
+    /// * `caller` - Address of the admin authorizing the update
+    /// * `agent` - Address of the registered agent
+    /// * `kyc_hash` - New KYC metadata hash to store
+    ///
+    /// # Returns
+    ///
+    /// * `Ok(())` - KYC hash successfully updated
+    /// * `Err(ContractError::AgentNotRegistered)` - Agent is not registered
+    ///
+    /// # Authorization
+    ///
+    /// Requires authentication from a registered admin.
+    pub fn update_agent_kyc_hash(
+        env: Env,
+        caller: Address,
+        agent: Address,
+        kyc_hash: soroban_sdk::BytesN<32>,
+    ) -> Result<(), ContractError> {
+        require_admin(&env, &caller)?;
+
+        if !is_agent_registered(&env, &agent) {
+            return Err(ContractError::AgentNotRegistered);
+        }
+
+        set_agent_kyc_hash(&env, &agent, &kyc_hash);
 
         Ok(())
     }
@@ -644,6 +703,28 @@ impl SwiftRemitContract {
                 oracle::set_staleness_window(&env, window);
             }
         }
+
+        Ok(())
+    }
+
+    /// Removes the configured oracle address and staleness window.
+    ///
+    /// After clearing, `get_oracle()` returns `None` and `get_oracle_rate()`
+    /// returns `Ok(None)`, so callers fall back to off-chain FX rates.
+    ///
+    /// # Authorization
+    ///
+    /// Requires authentication from a registered admin.
+    ///
+    /// # Errors
+    ///
+    /// * `ContractError::Unauthorized` — caller is not an admin.
+    pub fn clear_oracle(env: Env, caller: Address) -> Result<(), ContractError> {
+        caller.require_auth();
+        require_admin(&env, &caller)?;
+
+        oracle::clear_oracle(&env);
+        emit_oracle_cleared(&env, caller);
 
         Ok(())
     }
@@ -4311,6 +4392,9 @@ pub fn cancel_admin_proposal(env: Env, caller: Address) -> Result<(), ContractEr
         treasury: Address,
     ) -> Result<(), ContractError> {
         require_admin(&env, &caller)?;
+        if treasury == env.current_contract_address() {
+            return Err(ContractError::InvalidAddress);
+        }
         let old_treasury = get_treasury(&env).ok();
         set_treasury(&env, &treasury);
         emit_treasury_updated(&env, caller, old_treasury, treasury);

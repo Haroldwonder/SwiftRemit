@@ -148,7 +148,8 @@ The contract exposes 134 public functions from a single `#[contractimpl] impl Sw
 | Function | Description | Auth |
 |---|---|---|
 | `initialize(admin, usdc_token, fee_bps, rate_limit_cooldown, protocol_fee_bps, treasury)` | One-time contract setup: sets admin, USDC token, platform fee, rate-limit cooldown, protocol fee, and treasury; initializes counters | Callable once only (fails with `AlreadyInitialized` afterward) |
-| `register_agent(agent, kyc_hash?)` | Registers an address as an authorized payout agent and grants the `Settler` role, optionally storing a KYC hash | admin only |
+| `register_agent(agent, kyc_hash?)` | Registers an address as an authorized payout agent and grants the `Settler` role, optionally storing a KYC hash; fails with `UserBlacklisted` if the agent address is blacklisted (checked before any state mutation) and with `AgentAlreadyRegistered` if already registered. Blacklisting an already-registered agent does not revoke it — the blacklist is enforced at settlement time (`confirm_payout`, partial payout, batch settlement reject with `UserBlacklisted`) | admin only |
+| `update_agent_kyc_hash(caller, agent, kyc_hash)` | Updates the KYC metadata hash of an already-registered agent | admin only |
 | `remove_agent(agent)` | Revokes an agent's authorization and `Settler` role | admin only |
 | `update_fee(fee_bps)` | Updates the global platform fee (bps) | admin only |
 | `add_admin(caller, new_admin)` | Grants admin role to a new address | admin only |

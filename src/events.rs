@@ -88,6 +88,11 @@ pub fn emit_paused(env: &Env, admin: Address) {
     emit_event!(env, "admin", "paused", admin);
 }
 
+/// Emits an event when the configured oracle is cleared by an admin.
+pub fn emit_oracle_cleared(env: &Env, caller: Address) {
+    emit_event!(env, "oracle", "cleared", caller);
+}
+
 /// Emits an event when the contract is unpaused by an admin.
 pub fn emit_unpaused(env: &Env, admin: Address) {
     emit_event!(env, "admin", "unpaused", admin);

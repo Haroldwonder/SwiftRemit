@@ -145,6 +145,43 @@ fn test_pause_unpause_updates_state_and_emits_events() {
 }
 
 #[test]
+fn test_register_agent_rejects_blacklisted_address() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let (contract, _admin, _token) = setup(&env);
+    let agent = Address::generate(&env);
+
+    contract.set_blacklist_status(&agent, &true);
+
+    let result = contract.try_register_agent(&agent, &None);
+    assert_eq!(result, Err(Ok(ContractError::UserBlacklisted)));
+
+    // No state mutation: the address is not registered and holds no role.
+    assert!(!contract.is_agent_registered(&agent));
+    assert!(!contract.has_role(&agent, &crate::Role::Settler));
+}
+
+#[test]
+fn test_register_agent_allowed_after_blacklist_removed() {
+    let env = Env::default();
+    env.mock_all_auths();
+
+    let (contract, _admin, _token) = setup(&env);
+    let agent = Address::generate(&env);
+
+    contract.set_blacklist_status(&agent, &true);
+    assert_eq!(
+        contract.try_register_agent(&agent, &None),
+        Err(Ok(ContractError::UserBlacklisted))
+    );
+
+    contract.set_blacklist_status(&agent, &false);
+    contract.register_agent(&agent, &None);
+    assert!(contract.is_agent_registered(&agent));
+}
+
+#[test]
 fn test_blacklisted_agent_cannot_confirm_payout() {
     let env = Env::default();
     env.mock_all_auths();
