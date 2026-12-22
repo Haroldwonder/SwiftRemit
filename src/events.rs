@@ -570,6 +570,28 @@ pub fn emit_escrow_refunded(
     );
 }
 
+/// Emits an event when the oracle address or staleness window is updated.
+///
+/// Topics: `("oracle", "updated")`
+/// Payload: `(schema_version, ledger_seq, ledger_ts, caller, old_oracle, new_oracle, staleness_window)`
+pub fn emit_oracle_updated(
+    env: &Env,
+    caller: Address,
+    old_oracle: Option<Address>,
+    new_oracle: Address,
+    staleness_window: u32,
+) {
+    emit_event!(
+        env,
+        "oracle",
+        "updated",
+        caller,
+        old_oracle,
+        new_oracle,
+        staleness_window
+    );
+}
+
 /// Emits an event when the treasury address is updated.
 pub fn emit_treasury_updated(
     env: &Env,

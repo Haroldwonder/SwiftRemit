@@ -15,7 +15,7 @@ This is the reference for SwiftRemit's contract runtime parameters. It describes
 | Corridor fee — `set_fee_corridor(caller, corridor)` / `remove_fee_corridor(caller, from_country, to_country)` | No corridor overrides | `FeeCorridor` values keyed by source/destination country; no additional bound checked in these entry points | Contract admin | None |
 | Treasury — `update_treasury(caller, treasury)` | `treasury` supplied to `initialize` | Address (no extra bound at entry point) | Contract admin | `treasury_updated` |
 | Dispute window — `set_dispute_window(seconds)` | 259,200 (72 hours) | 0–2,592,000 (30 days) | Contract admin | `config_updated` (`disp_win`) |
-| Processing recovery timeout — `set_processing_timeout(seconds)` | 604,800 (7 days) in the processing-recovery storage default | `u64` seconds; no extra bound in entry point | Contract admin | None |
+| Processing recovery timeout — `set_processing_timeout(seconds)` | 604,800 (7 days) in the processing-recovery storage default | 3,600 (1 hour) – 2,592,000 (30 days) | Contract admin | `config_updated` (`proc_to`) |
 | Global escrow TTL — `update_escrow_ttl(ttl)` | 0 (no expiry) | 0 through `u64::MAX - 1`; `u64::MAX` rejected | Contract admin | `config_updated` (`esc_ttl`) |
 | Legacy rate-limit cooldown — `update_rate_limit(cooldown_seconds)` | `rate_limit_cooldown` supplied to `initialize` | `u64` seconds; no extra upper bound | Contract admin | `config_updated` (`rate_lim`) |
 | Sliding rate-limit configuration — `update_rate_limit_config(caller, max_requests, window_seconds, enabled)` | 100 requests / 60 seconds / enabled | `u32` request count, `u64` window, boolean enabled; no extra input bounds in entry point | Contract admin | None |

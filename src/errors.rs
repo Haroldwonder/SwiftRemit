@@ -352,4 +352,16 @@ pub enum ContractError {
 
     /// Migration abort operation.
     AbortMigration = 90,
+
+    /// Processing timeout is outside the permitted range (#1834).
+    ///
+    /// Must be between `config::MIN_PROCESSING_TIMEOUT_SECONDS` (1 hour) and
+    /// `config::MAX_PROCESSING_TIMEOUT_SECONDS` (30 days).
+    InvalidProcessingTimeout = 91,
+
+    /// Oracle staleness window is outside the permitted range (#1836).
+    ///
+    /// Must be between `oracle::ORACLE_STALENESS_MIN_LEDGERS` (1) and
+    /// `oracle::ORACLE_STALENESS_MAX_LEDGERS` (1_000_000 ledgers).
+    InvalidStalenessWindow = 92,
 }
