@@ -73,6 +73,7 @@ export interface MockEscrow {
   status: EscrowStatus;
   createdAt: bigint;
   ttl: bigint;
+  expiry?: bigint;
 }
 
 export interface MockClientOptions {
@@ -119,6 +120,8 @@ export class SwiftRemitMockClient {
   private readonly agentKycHashes = new Map<string, string>();
   private readonly assetVerifications = new Map<string, AssetVerification>();
   private readonly feeCorridors = new Map<string, FeeCorridor>();
+  private readonly corridorVolumeCaps = new Map<string, { maxVolume: bigint; windowSeconds: bigint }>();
+  private readonly corridorVolumes = new Map<string, bigint>();
   private readonly pendingOperations = new Map<bigint, PendingOperation>();
   private readonly settlementHashes = new Map<bigint, string>();
   private readonly transactionRecords = new Map<bigint, TransactionRecord>();
@@ -592,6 +595,15 @@ export class SwiftRemitMockClient {
   ): Promise<FeeCorridor | null> {
     await this._applyFaults();
     return this.feeCorridors.get(`${fromCountry}:${toCountry}`) ?? null;
+  }
+
+  async getCorridorVolume(
+    _sourceAddress: string,
+    currency: string,
+    country: string,
+  ): Promise<bigint> {
+    await this._applyFaults();
+    return this.corridorVolumes.get(`${currency}:${country}`) ?? 0n;
   }
 
   async calculateFeeBreakdown(_sourceAddress: string, amount: bigint): Promise<FeeBreakdown> {
@@ -1104,6 +1116,46 @@ export class SwiftRemitMockClient {
     return { txHash: fakeTxHash() };
   }
 
+  async setCorridorVolumeCap(
+    _admin: string,
+    currency: string,
+    country: string,
+    maxVolume: bigint,
+    windowSeconds: bigint,
+  ): Promise<MockTxResult> {
+    await this._applyFaults();
+    if (maxVolume <= 0n || windowSeconds <= 0n)
+      throw new SwiftRemitError(ErrorCode.InvalidAmount, `${maxVolume}`);
+    this.corridorVolumeCaps.set(`${currency}:${country}`, { maxVolume, windowSeconds });
+    return { txHash: fakeTxHash() };
+  }
+
+  async recordCorridorVolume(
+    _admin: string,
+    currency: string,
+    country: string,
+    amount: bigint,
+  ): Promise<MockTxResult> {
+    await this._applyFaults();
+    const key = `${currency}:${country}`;
+    const used = this.corridorVolumes.get(key) ?? 0n;
+    const cap = this.corridorVolumeCaps.get(key);
+    if (cap && used + amount > cap.maxVolume)
+      throw new SwiftRemitError(ErrorCode.DailySendLimitExceeded, `${used + amount}`);
+    this.corridorVolumes.set(key, used + amount);
+    return { txHash: fakeTxHash() };
+  }
+
+  async advanceCorridorWindow(
+    _admin: string,
+    currency: string,
+    country: string,
+  ): Promise<MockTxResult> {
+    await this._applyFaults();
+    this.corridorVolumes.set(`${currency}:${country}`, 0n);
+    return { txHash: fakeTxHash() };
+  }
+
   async setDailyLimit(
     _admin: string,
     currency: string,
@@ -1260,6 +1312,31 @@ export class SwiftRemitMockClient {
     if (e.status !== "Pending")
       throw new SwiftRemitError(ErrorCode.InvalidEscrowStatus, `${e.status}`);
     this.escrows.set(transferId, { ...e, status: "Refunded" });
+    return { txHash: fakeTxHash() };
+  }
+
+  async senderReleaseEscrow(_sender: string, transferId: bigint): Promise<MockTxResult> {
+    await this._applyFaults();
+    const e = this._requireEscrow(transferId);
+    if (e.status !== "Pending")
+      throw new SwiftRemitError(ErrorCode.InvalidEscrowStatus, `${e.status}`);
+    this.escrows.set(transferId, { ...e, status: "Released" });
+    return { txHash: fakeTxHash() };
+  }
+
+  async extendEscrowExpiry(
+    _sender: string,
+    transferId: bigint,
+    newExpiry: bigint,
+  ): Promise<MockTxResult> {
+    await this._applyFaults();
+    const e = this._requireEscrow(transferId);
+    if (e.status !== "Pending")
+      throw new SwiftRemitError(ErrorCode.InvalidEscrowStatus, `${e.status}`);
+    const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
+    if (newExpiry <= nowSeconds)
+      throw new SwiftRemitError(ErrorCode.InvalidAmount, `${newExpiry}`);
+    this.escrows.set(transferId, { ...e, expiry: newExpiry });
     return { txHash: fakeTxHash() };
   }
 

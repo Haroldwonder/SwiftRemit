@@ -749,6 +749,53 @@ export class SwiftRemitClient {
     return parseContractConfig(val);
   }
 
+  /** Get the processing timeout (seconds) after which a sender may recover a remittance stuck in `Processing`. */
+  async getProcessingTimeout(sourceAddress: string): Promise<bigint> {
+    const val = await this.simulateCall(
+      sourceAddress,
+      "get_processing_timeout",
+      []
+    );
+    return BigInt(scValToNative(val) as number);
+  }
+
+  /**
+   * Set the processing timeout (seconds) after which a sender may recover a
+   * remittance stuck in `Processing` (admin only).
+   *
+   * @param admin - Admin account address
+   * @param seconds - Timeout in seconds; must be greater than zero
+   */
+  async setProcessingTimeout(
+    admin: string,
+    seconds: number | bigint
+  ): Promise<void> {
+    const timeout = typeof seconds === "bigint" ? seconds : BigInt(seconds);
+    if (timeout <= 0n) {
+      throw new Error("Processing timeout must be greater than zero");
+    }
+    await this.submitTransaction(admin, "set_processing_timeout", [
+      addressToScVal(admin),
+      nativeToScVal(timeout, { type: "u64" }),
+    ]);
+  }
+
+  /**
+   * Recover the undisbursed remainder of a remittance stuck in `Processing`
+   * once the processing timeout has elapsed.
+   *
+   * @param caller - Remittance sender address
+   * @param remittanceId - Remittance identifier
+   */
+  async recoverProcessingRemittance(
+    caller: string,
+    remittanceId: number | bigint
+  ): Promise<void> {
+    await this.submitTransaction(caller, "recover_processing_remittance", [
+      nativeToScVal(BigInt(remittanceId), { type: "u64" }),
+    ]);
+  }
+
   /** Get agent stats. */
   async getAgentStats(
     sourceAddress: string,
@@ -1703,6 +1750,44 @@ export class SwiftRemitClient {
     return this.prepareTransaction(sender, "refund_escrow", [u64ToScVal(transferId)]);
   }
 
+  /**
+   * Releases escrowed funds to the recipient on the sender's own authority,
+   * without waiting for an admin. Requires the escrow's original sender.
+   *
+   * @param sender - Sender's Stellar address (must authorize the transaction)
+   * @param escrowId - Escrow (transfer) ID
+   */
+  async senderReleaseEscrow(sender: string, escrowId: bigint): Promise<Transaction> {
+    return this.prepareTransaction(sender, "sender_release_escrow", [u64ToScVal(escrowId)]);
+  }
+
+  /**
+   * Extends the refund expiry of a pending escrow. Requires the escrow's
+   * recipient (or the sender, who may call the entry point directly).
+   *
+   * @param sender - Caller's Stellar address (must authorize the transaction)
+   * @param escrowId - Escrow (transfer) ID
+   * @param newExpiry - New expiry as a Unix timestamp in seconds; must be in the future
+   * @throws {SwiftRemitError} with {@link ErrorCode.InvalidAmount} when `newExpiry` is not in the future
+   */
+  async extendEscrowExpiry(
+    sender: string,
+    escrowId: bigint,
+    newExpiry: bigint
+  ): Promise<Transaction> {
+    const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
+    if (newExpiry <= nowSeconds) {
+      throw new SwiftRemitError(
+        ErrorCode.InvalidAmount,
+        `extendEscrowExpiry: newExpiry ${newExpiry} is not in the future (now ${nowSeconds})`
+      );
+    }
+    return this.prepareTransaction(sender, "extend_escrow_expiry", [
+      u64ToScVal(escrowId),
+      u64ToScVal(newExpiry),
+    ]);
+  }
+
   /** Returns the escrow record for `transferId`. Throws {@link ErrorCode.EscrowNotFound}. */
   async getEscrow(sourceAddress: string, transferId: bigint): Promise<Escrow> {
     const val = await this.simulateCall(sourceAddress, "get_escrow", [u64ToScVal(transferId)]);
@@ -2061,6 +2146,66 @@ export class SwiftRemitClient {
     ]);
     const native = scValToNative(val);
     return native != null ? BigInt(native as number) : null;
+  }
+
+  // ─── Corridor volume cap ─────────────────────────────────────────────────────
+
+  /** Returns the accumulated corridor volume within the current window. */
+  async getCorridorVolume(
+    sourceAddress: string,
+    currency: string,
+    country: string
+  ): Promise<bigint> {
+    const val = await this.simulateCall(sourceAddress, "get_corridor_volume", [
+      stringToScVal(currency),
+      stringToScVal(country),
+    ]);
+    return BigInt(scValToNative(val) as number);
+  }
+
+  /** Configures the cumulative volume cap for a corridor (admin only). */
+  async setCorridorVolumeCap(
+    admin: string,
+    currency: string,
+    country: string,
+    maxVolume: bigint,
+    windowSeconds: bigint
+  ): Promise<Transaction> {
+    return this.prepareTransaction(admin, "set_corridor_volume_cap", [
+      addressToScVal(admin),
+      stringToScVal(currency),
+      stringToScVal(country),
+      i128ToScVal(maxVolume),
+      u64ToScVal(windowSeconds),
+    ]);
+  }
+
+  /** Records corridor volume, enforcing the configured cap (admin only). */
+  async recordCorridorVolume(
+    admin: string,
+    currency: string,
+    country: string,
+    amount: bigint
+  ): Promise<Transaction> {
+    return this.prepareTransaction(admin, "record_corridor_volume", [
+      addressToScVal(admin),
+      stringToScVal(currency),
+      stringToScVal(country),
+      i128ToScVal(amount),
+    ]);
+  }
+
+  /** Advances the corridor volume window and resets the accumulator (admin only). */
+  async advanceCorridorWindow(
+    admin: string,
+    currency: string,
+    country: string
+  ): Promise<Transaction> {
+    return this.prepareTransaction(admin, "advance_corridor_window", [
+      addressToScVal(admin),
+      stringToScVal(currency),
+      stringToScVal(country),
+    ]);
   }
 
   /** Sets the dispute window in seconds (max 30 days). Requires admin. */
