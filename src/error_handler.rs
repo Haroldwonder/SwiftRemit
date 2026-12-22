@@ -586,7 +586,7 @@ impl ErrorHandler {
                 ErrorSeverity::Medium,
             ),
             ContractError::InvalidRateLimitConfig => (
-                87,
+                93,
                 SorobanString::from_str(env, "Invalid rate limit configuration"),
                 ErrorCategory::Validation,
                 ErrorSeverity::Medium,
@@ -619,9 +619,46 @@ impl ErrorHandler {
             ),
 
             ContractError::InvalidExpiry => (
-                87,
+                86,
                 SorobanString::from_str(env, "Remittance expiry must be in the future"),
                 ErrorCategory::Validation,
+                ErrorSeverity::Low,
+            ),
+
+            ContractError::DailyLimitExceeded => (
+                81,
+                SorobanString::from_str(env, "Daily limit exceeded"),
+                ErrorCategory::State,
+                ErrorSeverity::Low,
+            ),
+            ContractError::EscrowLocked => (
+                82,
+                SorobanString::from_str(env, "Escrow is locked"),
+                ErrorCategory::State,
+                ErrorSeverity::Low,
+            ),
+            ContractError::MixedTokenBatch => (
+                91,
+                SorobanString::from_str(env, "Batch contains mixed tokens"),
+                ErrorCategory::Validation,
+                ErrorSeverity::Medium,
+            ),
+            ContractError::InvalidInput => (
+                92,
+                SorobanString::from_str(env, "Invalid input"),
+                ErrorCategory::Validation,
+                ErrorSeverity::Low,
+            ),
+            ContractError::InvalidRecipientHash => (
+                94,
+                SorobanString::from_str(env, "Recipient hash must be a 32-byte digest"),
+                ErrorCategory::Validation,
+                ErrorSeverity::Medium,
+            ),
+            ContractError::TimelockNotElapsed => (
+                95,
+                SorobanString::from_str(env, "Timelock has not elapsed"),
+                ErrorCategory::State,
                 ErrorSeverity::Low,
             ),
 
