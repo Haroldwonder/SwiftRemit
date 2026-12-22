@@ -3,6 +3,7 @@
  * Uses PDFKit for document generation.
  */
 
+import { createHash } from 'crypto';
 import PDFDocument from 'pdfkit';
 import { Remittance } from '../db/remittanceStore';
 
@@ -13,6 +14,50 @@ const EXPLORER_BASE_URL =
 
 function formatAmount(stroops: number): string {
   return (stroops / 10_000_000).toFixed(7);
+}
+
+/**
+ * Canonical, deterministic representation of the fields a receipt attests to.
+ * Field order is fixed so the same remittance always yields the same string.
+ */
+export function canonicalReceiptPayload(remittance: Remittance): string {
+  return [
+    remittance.id,
+    remittance.status,
+    remittance.sender_id,
+    remittance.agent_id,
+    String(remittance.amount),
+    String(remittance.fee),
+    String(remittance.amount - remittance.fee),
+    new Date(remittance.created_at).toISOString(),
+    new Date(remittance.updated_at).toISOString(),
+  ].join('|');
+}
+
+/** SHA-256 of the canonical receipt payload, hex encoded. */
+export function computeReceiptHash(remittance: Remittance): string {
+  return createHash('sha256').update(canonicalReceiptPayload(remittance)).digest('hex');
+}
+
+/** SHA-256 of a generated receipt document, hex encoded. */
+export function hashReceiptDocument(pdf: Buffer): string {
+  return createHash('sha256').update(pdf).digest('hex');
+}
+
+/**
+ * Verifies a receipt hash against the on-chain settlement data for the same
+ * remittance. Returns false when the settlement does not match the receipt.
+ */
+export function verifyReceiptHash(
+  remittance: Remittance,
+  settlement: Pick<Remittance, 'id' | 'amount' | 'fee' | 'status'>,
+  expectedHash: string,
+): boolean {
+  if (settlement.id !== remittance.id) return false;
+  if (settlement.amount !== remittance.amount) return false;
+  if (settlement.fee !== remittance.fee) return false;
+  if (settlement.status !== remittance.status) return false;
+  return computeReceiptHash(remittance) === expectedHash;
 }
 
 /**
@@ -107,8 +152,11 @@ export function generateReceiptPdf(remittance: Remittance): Promise<Buffer> {
     .fontSize(8)
     .fillColor(LABEL_COLOR)
     .text(
-      `This receipt was generated on ${new Date().toUTCString()}. ` +
-        'SwiftRemit is not responsible for exchange rate fluctuations after settlement.',
+      `Receipt hash: ${computeReceiptHash(remittance)}`,
+      { align: 'center', width: 495 },
+    )
+    .text(
+      'SwiftRemit is not responsible for exchange rate fluctuations after settlement.',
       { align: 'center', width: 495 },
     );
 
