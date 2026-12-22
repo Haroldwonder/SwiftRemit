@@ -964,7 +964,7 @@ lsof -ti:3000 | xargs kill
 ## Support
 
 For issues or questions:
-- Check [api/README.md](api/README.md) for detailed documentation
+- Check [api/README.md](../../api/README.md) for detailed documentation
 - Review test files for usage examples
 - Open an issue on GitHub
 - Contact the development team
