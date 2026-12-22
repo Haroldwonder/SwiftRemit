@@ -16,6 +16,7 @@ import type {
   CircuitBreakerStatus,
   HealthStatus,
   CreateRemittanceParams,
+  CreateSettlementParams,
   BatchCreateEntry,
   BatchCreateResult,
   BatchCreateResponse,
