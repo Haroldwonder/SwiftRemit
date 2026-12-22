@@ -1703,6 +1703,44 @@ export class SwiftRemitClient {
     return this.prepareTransaction(sender, "refund_escrow", [u64ToScVal(transferId)]);
   }
 
+  /**
+   * Releases escrowed funds to the recipient on the sender's own authority,
+   * without waiting for an admin. Requires the escrow's original sender.
+   *
+   * @param sender - Sender's Stellar address (must authorize the transaction)
+   * @param escrowId - Escrow (transfer) ID
+   */
+  async senderReleaseEscrow(sender: string, escrowId: bigint): Promise<Transaction> {
+    return this.prepareTransaction(sender, "sender_release_escrow", [u64ToScVal(escrowId)]);
+  }
+
+  /**
+   * Extends the refund expiry of a pending escrow. Requires the escrow's
+   * recipient (or the sender, who may call the entry point directly).
+   *
+   * @param sender - Caller's Stellar address (must authorize the transaction)
+   * @param escrowId - Escrow (transfer) ID
+   * @param newExpiry - New expiry as a Unix timestamp in seconds; must be in the future
+   * @throws {SwiftRemitError} with {@link ErrorCode.InvalidAmount} when `newExpiry` is not in the future
+   */
+  async extendEscrowExpiry(
+    sender: string,
+    escrowId: bigint,
+    newExpiry: bigint
+  ): Promise<Transaction> {
+    const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
+    if (newExpiry <= nowSeconds) {
+      throw new SwiftRemitError(
+        ErrorCode.InvalidAmount,
+        `extendEscrowExpiry: newExpiry ${newExpiry} is not in the future (now ${nowSeconds})`
+      );
+    }
+    return this.prepareTransaction(sender, "extend_escrow_expiry", [
+      u64ToScVal(escrowId),
+      u64ToScVal(newExpiry),
+    ]);
+  }
+
   /** Returns the escrow record for `transferId`. Throws {@link ErrorCode.EscrowNotFound}. */
   async getEscrow(sourceAddress: string, transferId: bigint): Promise<Escrow> {
     const val = await this.simulateCall(sourceAddress, "get_escrow", [u64ToScVal(transferId)]);

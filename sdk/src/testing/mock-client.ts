@@ -73,6 +73,7 @@ export interface MockEscrow {
   status: EscrowStatus;
   createdAt: bigint;
   ttl: bigint;
+  expiry?: bigint;
 }
 
 export interface MockClientOptions {
@@ -1311,6 +1312,31 @@ export class SwiftRemitMockClient {
     if (e.status !== "Pending")
       throw new SwiftRemitError(ErrorCode.InvalidEscrowStatus, `${e.status}`);
     this.escrows.set(transferId, { ...e, status: "Refunded" });
+    return { txHash: fakeTxHash() };
+  }
+
+  async senderReleaseEscrow(_sender: string, transferId: bigint): Promise<MockTxResult> {
+    await this._applyFaults();
+    const e = this._requireEscrow(transferId);
+    if (e.status !== "Pending")
+      throw new SwiftRemitError(ErrorCode.InvalidEscrowStatus, `${e.status}`);
+    this.escrows.set(transferId, { ...e, status: "Released" });
+    return { txHash: fakeTxHash() };
+  }
+
+  async extendEscrowExpiry(
+    _sender: string,
+    transferId: bigint,
+    newExpiry: bigint,
+  ): Promise<MockTxResult> {
+    await this._applyFaults();
+    const e = this._requireEscrow(transferId);
+    if (e.status !== "Pending")
+      throw new SwiftRemitError(ErrorCode.InvalidEscrowStatus, `${e.status}`);
+    const nowSeconds = BigInt(Math.floor(Date.now() / 1000));
+    if (newExpiry <= nowSeconds)
+      throw new SwiftRemitError(ErrorCode.InvalidAmount, `${newExpiry}`);
+    this.escrows.set(transferId, { ...e, expiry: newExpiry });
     return { txHash: fakeTxHash() };
   }
 

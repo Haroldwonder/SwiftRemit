@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Keypair, nativeToScVal, scValToNative, xdr } from "@stellar/stellar-sdk";
 import { SwiftRemitClient } from "./client.js";
-import { ErrorCode, parseContractError } from "./errors.js";
+import { ErrorCode, parseContractError, SwiftRemitError } from "./errors.js";
 import { addressToScVal } from "./convert.js";
 
 // The client already has escrow and oracle wrappers. Stub its transport so
@@ -75,6 +75,42 @@ describe("#1900 escrow SDK wrappers", () => {
     expect(escrow.amount).toBe(123n);
     simulate.mockResolvedValueOnce(nativeToScVal(50n));
     expect(await client.getEscrowTtl(sender)).toBe(50n);
+  });
+});
+
+describe("#2000 escrow extension and sender release", () => {
+  it("builds a sender_release_escrow transaction", async () => {
+    const { client, prepare } = mockClient();
+    await client.senderReleaseEscrow(sender, 7n);
+    const [caller, method, args] = prepare.mock.calls[0] as [string, string, xdr.ScVal[]];
+    expect(caller).toBe(sender);
+    expect(method).toBe("sender_release_escrow");
+    expect(args).toHaveLength(1);
+    expect(BigInt(scValToNative(args[0]) as bigint)).toBe(7n);
+  });
+
+  it("builds an extend_escrow_expiry transaction for a future expiry", async () => {
+    const { client, prepare } = mockClient();
+    const newExpiry = BigInt(Math.floor(Date.now() / 1000) + 3600);
+    await client.extendEscrowExpiry(sender, 7n, newExpiry);
+    const [caller, method, args] = prepare.mock.calls[0] as [string, string, xdr.ScVal[]];
+    expect(caller).toBe(sender);
+    expect(method).toBe("extend_escrow_expiry");
+    expect(args).toHaveLength(2);
+    expect(BigInt(scValToNative(args[0]) as bigint)).toBe(7n);
+    expect(BigInt(scValToNative(args[1]) as bigint)).toBe(newExpiry);
+  });
+
+  it("rejects expiries in the past client-side without preparing a transaction", async () => {
+    const { client, prepare } = mockClient();
+    const past = BigInt(Math.floor(Date.now() / 1000) - 60);
+    await expect(client.extendEscrowExpiry(sender, 7n, past)).rejects.toMatchObject({
+      code: ErrorCode.InvalidAmount,
+    });
+    await expect(
+      client.extendEscrowExpiry(sender, 7n, BigInt(Math.floor(Date.now() / 1000)))
+    ).rejects.toBeInstanceOf(SwiftRemitError);
+    expect(prepare).not.toHaveBeenCalled();
   });
 });
 
