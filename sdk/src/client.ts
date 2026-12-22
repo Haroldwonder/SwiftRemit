@@ -47,6 +47,7 @@ import type {
   RateLimitStatus,
   TransactionRecord,
   MigrationSnapshot,
+  MigrationBatch,
   BatchSettlementEntry,
   Role,
   RemittanceStatus,
@@ -91,6 +92,7 @@ import {
   parseRateLimitStatus,
   parseTransactionRecord,
   parseMigrationSnapshot,
+  migrationBatchToScVal,
   batchSettlementEntryToScVal,
   adminOperationTypeToScVal,
   parsePendingOperation,
@@ -2320,6 +2322,18 @@ export class SwiftRemitClient {
   async exportMigrationSnapshot(caller: string): Promise<MigrationSnapshot> {
     const val = await this.simulateCall(caller, "export_migration_snapshot", [addressToScVal(caller)]);
     return parseMigrationSnapshot(val);
+  }
+
+  /**
+   * Imports one hash-verified batch of migrated state. Requires admin.
+   * Batches must be imported in order; the migration lock clears after the
+   * final batch.
+   */
+  async importMigrationBatch(admin: string, batch: MigrationBatch): Promise<Transaction> {
+    return this.prepareTransaction(admin, "import_migration_batch", [
+      addressToScVal(admin),
+      migrationBatchToScVal(batch),
+    ]);
   }
 
   // ─── Misc ────────────────────────────────────────────────────────────────────

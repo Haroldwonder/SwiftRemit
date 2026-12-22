@@ -76,6 +76,8 @@ export type {
   TransactionRecord,
   TransactionState,
   MigrationSnapshot,
+  MigrationBatch,
+  SettlementConfig,
   BatchSettlementEntry,
   BatchSettlementResult,
   AdminOperationType,
