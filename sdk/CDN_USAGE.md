@@ -173,4 +173,4 @@ For React Native consumers, use the dedicated subpackage:
 import { SwiftRemitClient } from "@swiftremit/sdk/react-native";
 ```
 
-See [`sdk/react-native/README.md`](sdk/react-native/README.md) for setup instructions.
+See [`react-native/README.md`](react-native/README.md) for setup instructions.
