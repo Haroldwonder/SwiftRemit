@@ -106,7 +106,7 @@ This enables safe retries without errors.
 
 ### Core Components
 
-#### 1. RemittanceStatus Enum (src/types.rs)
+#### 1. RemittanceStatus Enum (../src/types.rs)
 
 ```rust
 pub enum RemittanceStatus {
@@ -123,7 +123,7 @@ pub enum RemittanceStatus {
 - `can_transition_to(&self, to: &RemittanceStatus)` - Validates if transition is allowed
 - `next_valid_states(&self)` - Returns list of valid next states
 
-#### 2. Transition Validation (src/transitions.rs)
+#### 2. Transition Validation (../src/transitions.rs)
 
 **validate_transition(from, to)**
 - Centralized validation function
@@ -253,7 +253,7 @@ let next_states = remittance.status.next_valid_states();
 
 ## Testing Strategy
 
-### Unit Tests (src/transitions.rs)
+### Unit Tests (../src/transitions.rs)
 
 Comprehensive test coverage includes:
 
@@ -407,7 +407,7 @@ Potential improvements:
 
 ## Related Documentation
 
-- [Error Handling](src/errors.rs) - Error codes and handling
+- [Error Handling](../src/errors.rs) - Error codes and handling
 - [API Reference](API.md) - Complete API documentation
-- [Types](src/types.rs) - Type definitions
-- [Transitions](src/transitions.rs) - Transition logic
+- [Types](../src/types.rs) - Type definitions
+- [Transitions](../src/transitions.rs) - Transition logic
