@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
+import { Keypair } from '@stellar/stellar-sdk'
 import {
   MEMO_MAX_BYTES,
+  agentAddressValidationError,
   amountToStroops,
   memoByteLength,
   memoValidationError,
@@ -50,5 +52,20 @@ describe('CreateRemittance memo byte limit (#1893)', () => {
     expect(truncateToBytes('é'.repeat(20))).toBe('é'.repeat(14))
     expect(truncateToBytes('😀'.repeat(10))).toBe('😀'.repeat(7))
     expect(memoByteLength(truncateToBytes('😀'.repeat(10)))).toBeLessThanOrEqual(MEMO_MAX_BYTES)
+  })
+})
+
+describe('CreateRemittance agent address validation (#1896)', () => {
+  it('accepts a valid Stellar Ed25519 public key', () => {
+    const publicKey = Keypair.random().publicKey()
+    expect(agentAddressValidationError(publicKey)).toBeNull()
+  })
+
+  it('rejects invalid agent addresses', () => {
+    expect(agentAddressValidationError('')).not.toBeNull()
+    expect(agentAddressValidationError('GXXXXXXX...')).not.toBeNull()
+    expect(agentAddressValidationError('not-a-stellar-address')).not.toBeNull()
+    // A valid secret key is not a public key.
+    expect(agentAddressValidationError(Keypair.random().secret())).not.toBeNull()
   })
 })
