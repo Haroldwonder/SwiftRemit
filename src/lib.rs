@@ -3063,17 +3063,22 @@ pub fn cancel_admin_proposal(env: Env, caller: Address) -> Result<(), ContractEr
         let counter = get_escrow_counter(&env)?;
         let transfer_id = counter.checked_add(1).ok_or(ContractError::Overflow)?;
 
+        // #1843: an escrow created while the global TTL is 0 used to get
+        // `expiry = None`, which `is_escrow_expired` never reports as expired —
+        // the sender had no exit path at all. Fall back to the protocol default
+        // TTL so every escrow is refundable by the sender once it elapses.
         let ttl = crate::storage::get_escrow_ttl(&env)?;
-        let expiry = if ttl == 0 {
-            None
+        let effective_ttl = if ttl == 0 {
+            crate::storage::DEFAULT_ESCROW_TTL
         } else {
-            Some(
-                env.ledger()
-                    .timestamp()
-                    .checked_add(ttl)
-                    .ok_or(ContractError::Overflow)?,
-            )
+            ttl
         };
+        let expiry = Some(
+            env.ledger()
+                .timestamp()
+                .checked_add(effective_ttl)
+                .ok_or(ContractError::Overflow)?,
+        );
 
         let escrow = Escrow {
             transfer_id,
