@@ -36,6 +36,9 @@ import type {
   AdminOperationType,
   PendingOperation,
   RecipientDetails,
+  UpgradeProposal,
+  UpgradeStatus,
+  UpgradeSimulationResult,
 } from "./types.js";
 
 // ─── ScVal → Native ──────────────────────────────────────────────────────────
@@ -209,6 +212,36 @@ export function parseProposal(val: xdr.ScVal): Proposal {
   };
 }
 
+export function parseUpgradeProposal(val: xdr.ScVal): UpgradeProposal {
+  const map = scValToNative(val) as Record<string, unknown>;
+  const statusRaw = map["status"] as Record<string, unknown>;
+  return {
+    id: Buffer.from(map["id"] as Uint8Array).toString("hex"),
+    wasmHash: Buffer.from(map["wasm_hash"] as Uint8Array).toString("hex"),
+    status: Object.keys(statusRaw)[0] as UpgradeStatus,
+    createdAt: BigInt(map["created_at"] as number),
+    timelockExpiresAt: BigInt(map["timelock_expires_at"] as number),
+    approvals: (map["approvals"] as unknown[]).map((a) => String(a)),
+    proposer: String(map["proposer"]),
+  };
+}
+
+export function parseUpgradeSimulationResult(
+  val: xdr.ScVal
+): UpgradeSimulationResult {
+  const map = scValToNative(val) as Record<string, unknown>;
+  return {
+    currentSchemaVersion: Number(map["current_schema_version"]),
+    newSchemaVersion: Number(map["new_schema_version"]),
+    schemaVersionDelta: Number(map["schema_version_delta"]),
+    estimatedMigrationSteps: Number(map["estimated_migration_steps"]),
+    affectedStorageKeys: (map["affected_storage_keys"] as unknown[]).map((k) =>
+      String(k)
+    ),
+    requiresMigration: Boolean(map["requires_migration"]),
+  };
+}
+
 /**
  * Decode the scalar `u64` return value of a submitted transaction.
  *
@@ -368,6 +401,21 @@ export function optionToScVal(
 }
 
 export function bytesNToScVal(buf: Buffer): xdr.ScVal {
+  return xdr.ScVal.scvBytes(buf);
+}
+
+/**
+ * Encode a 32-byte hash (hex string or Buffer) as a contract `BytesN<32>`.
+ * Throws `SwiftRemitError(InvalidInput)` when the value is not exactly 32 bytes.
+ */
+export function hashToScVal(hash: string | Buffer): xdr.ScVal {
+  const buf = typeof hash === "string" ? Buffer.from(hash, "hex") : hash;
+  if (buf.length !== 32) {
+    throw new SwiftRemitError(
+      ErrorCode.InvalidInput,
+      `Expected a 32-byte hash; received ${buf.length} bytes.`
+    );
+  }
   return xdr.ScVal.scvBytes(buf);
 }
 

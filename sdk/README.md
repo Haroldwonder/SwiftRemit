@@ -302,6 +302,11 @@ const ttl = await client.getEscrowTtl(senderAddress);
 const releaseTx = await client.releaseEscrow(adminAddress, transferId);
 const refundTx = await client.refundEscrow(senderAddress, transferId);
 const expireTx = await client.processExpiredEscrows(adminAddress, [transferId]);
+
+// The sender can release on their own authority, or extend the refund expiry
+// (newExpiry is a Unix timestamp in seconds and must be in the future).
+const senderReleaseTx = await client.senderReleaseEscrow(senderAddress, transferId);
+const extendTx = await client.extendEscrowExpiry(senderAddress, transferId, BigInt(Math.floor(Date.now() / 1000) + 86_400));
 ```
 
 Read-only calls require a `sourceAddress` because the RPC simulation must be constructed using a Stellar account. Write methods prepare a transaction; they do not submit it automatically. Refunding before expiry raises `ErrorCode.EscrowNotYetExpired` (85).
