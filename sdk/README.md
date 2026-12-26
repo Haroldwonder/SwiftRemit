@@ -86,6 +86,8 @@ All query methods require a `sourceAddress` for simulation:
 
 - `getRemittance(sourceAddress, remittanceId)` → `Remittance`
 - `getRemittancesBySender(sourceAddress, sender, offset, limit)` → `bigint[]`
+- `getSenderRemittances(sourceAddress, sender, start, limit)` → `bigint[]`
+- `getAgentRemittances(sourceAddress, agent, start, limit)` → `bigint[]`
 - `getAccumulatedFees(sourceAddress)` → `bigint`
 - `isAgentRegistered(sourceAddress, agent)` → `boolean`
 - `isTokenWhitelisted(sourceAddress, token)` → `boolean`
