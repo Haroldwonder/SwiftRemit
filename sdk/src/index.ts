@@ -50,6 +50,7 @@ export type {
   BatchCreateResult,
   BatchCreateResponse,
   CreateRemittanceParams,
+  CreateSettlementParams,
   SettlementConfig,
   EscrowStatus,
   Role,
