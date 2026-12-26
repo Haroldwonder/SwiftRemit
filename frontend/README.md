@@ -111,3 +111,42 @@ The app reads `import.meta.env.VITE_CONTRACT_ID` at runtime to initialize the So
 2. Switch Freighter to **Testnet** (Settings → Network → Testnet).
 3. Fund your testnet account via [Stellar Friendbot](https://friendbot.stellar.org/?addr=<your-address>).
 4. Click "Connect Wallet" in the app — Freighter will prompt for approval.
+
+---
+
+## Running Tests
+
+```bash
+# Run the unit test suite once (Vitest)
+npm test
+
+# Watch mode
+npm run test:watch
+
+# Coverage report
+npm run test:coverage
+
+# Pact contract tests
+npm run test:pact
+
+# End-to-end tests (Playwright)
+npm run e2e
+npm run e2e:ui      # interactive UI mode
+npm run e2e:debug   # debug mode
+```
+
+Linting and type checking:
+
+```bash
+npm run lint
+npm run typecheck
+```
+
+### Manual Testing
+
+Start the dev server (`npm run dev`) and verify the following scenarios:
+
+- **Display mode** — render `<ProofOfPayout remittanceId={42} />`: shows a loading state, then the remittance ID, truncated sender/agent addresses, formatted amount and fee, timestamp, truncated transaction hash, and a working "View on Stellar Expert" link. No camera UI is shown.
+- **Camera mode** — render `<ProofOfPayout remittanceId={42} onRelease={handleRelease} />`: same details plus the camera interface (capture, retake, release funds).
+- **Error handling** — missing `VITE_CONTRACT_ID` shows "Contract ID not configured"; an unknown remittance ID shows "No completed event found for this remittance ID"; a network failure shows a user-friendly error message.
+- **Responsive design** — check desktop (1920x1080), tablet (768x1024) and mobile (375x667): layout adapts, text stays readable, buttons remain accessible.

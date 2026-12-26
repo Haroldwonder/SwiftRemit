@@ -1,4 +1,4 @@
-# ProofOfPayout Implementation Checklist
+
 
 ## Issue #110: Wire ProofOfPayout to Horizon Data Source
 

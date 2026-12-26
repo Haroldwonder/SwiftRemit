@@ -158,7 +158,7 @@ cp api/.env.example api/.env
 cp mobile/.env.example mobile/.env
 ```
 
-See [CONFIGURATION.md](CONFIGURATION.md) for detailed configuration options.
+See [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for detailed configuration options.
 
 ### 6. One-command local stack
 
@@ -496,9 +496,9 @@ troubleshooting section.
 
 4. **Update documentation** if needed:
    - Update README.md for user-facing changes
-   - Update API.md for API changes
+   - Update [docs/API.md](docs/API.md) for API changes
    - Add/update code comments
-   - Update CONFIGURATION.md for new config options
+   - Update [docs/CONFIGURATION.md](docs/CONFIGURATION.md) for new config options
 
 ### Creating a Pull Request
 
@@ -652,9 +652,9 @@ Contributors will be:
 ## Additional Resources
 
 - [README.md](README.md) - Project overview
-- [DEPLOYMENT.md](DEPLOYMENT.md) - Deployment guide
-- [CONFIGURATION.md](CONFIGURATION.md) - Configuration reference
-- [API.md](API.md) - API documentation
+- [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) - Deployment guide
+- [docs/CONFIGURATION.md](docs/CONFIGURATION.md) - Configuration reference
+- [docs/API.md](docs/API.md) - API documentation
 - [Stellar Documentation](https://developers.stellar.org/)
 - [Soroban Documentation](https://soroban.stellar.org/)
 - [Rust Book](https://doc.rust-lang.org/book/)
